@@ -6,6 +6,7 @@ M.music_loaded = false
 M.music_playing = false
 M.wants_music = true
 M.in_battle = false
+M.audio_ready = false
 M.current_music_volume = 0.8
 M.current_sfx_volume = 1.0
 
@@ -91,18 +92,18 @@ end
 function M.set_sfx_volume(gain)
 	local val = math.max(0, math.min(1, gain))
 	M.current_sfx_volume = val
-	local ok = pcall(sound.set_group_gain, hash("sfx"), val)
-	if not ok then
-		pcall(sound.set_group_gain, "sfx", val)
+	-- Группы звуков появляются только после создания sound-компонентов,
+	-- поэтому до готовности аудио просто запоминаем громкость.
+	if M.audio_ready then
+		pcall(sound.set_group_gain, hash("sfx"), val)
 	end
 end
 
 function M.set_music_volume(gain)
 	local val = math.max(0, math.min(1, gain))
 	M.current_music_volume = val
-	local ok = pcall(sound.set_group_gain, hash("music"), val)
-	if not ok then
-		pcall(sound.set_group_gain, "music", val)
+	if M.audio_ready then
+		pcall(sound.set_group_gain, hash("music"), val)
 	end
 
 	if val <= 0.001 then

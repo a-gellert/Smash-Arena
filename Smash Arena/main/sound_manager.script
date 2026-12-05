@@ -5,6 +5,10 @@ function init(self)
 	self.music_url = msg.url("music", "/music_player", "sound")
 	self.proxy_loading = false
 
+	-- Sound-компоненты уже созданы, значит группа "sfx" зарегистрирована.
+	sound_module.audio_ready = true
+	pcall(sound.set_group_gain, hash("sfx"), sound_module.current_sfx_volume or 1.0)
+
 	-- Отложенная фоновая загрузка музыки после полной инициализации основного экрана игры
 	timer.delay(0.2, false, function()
 		if not sound_module.music_loaded and not self.proxy_loading then

@@ -9,7 +9,7 @@ local BASE_H = 1920
 -- Минимальный вьюпорт камеры из main.collection (viewArea 390x780).
 local MIN_VIEW_W = 390
 local MIN_VIEW_H = 780
-local MARGIN = 1.22
+local MARGIN = 1.06
 
 local function fit(self)
 	local win_x = rendercam.window.x
@@ -39,6 +39,12 @@ end
 function update(self, dt)
 	if not self.fitted then
 		fit(self)
+	end
+
+	-- Небо следует за камерой, чтобы при тряске/панораме не открывались края.
+	local ok, cam_pos = pcall(go.get_position, "/camera")
+	if ok and cam_pos then
+		go.set_position(vmath.vector3(cam_pos.x, cam_pos.y, 0))
 	end
 end
 

@@ -116,7 +116,7 @@ def draw_island(img: Image.Image, cx: int, top_y: int, w: int, h: int,
 
     # Травяная шапка.
     d.ellipse(box((left, top_y + h * 0.06, right, lip + h * 0.10)),
-              fill=grass[:3] + (alpha,))
+              fill=grass[:3] + (alpha,), outline=OUTLINE[:3] + (outline_alpha,), width=sc(2.0))
     d.ellipse(box((left + w * 0.05, top_y + h * 0.16, right - w * 0.05, lip + h * 0.04)),
               fill=(min(255, grass[0] + 26), min(255, grass[1] + 20), min(255, grass[2] + 14), alpha))
 
@@ -223,11 +223,11 @@ def main():
         )
         d.line([(0, y), (img.width, y)], fill=c)
 
-    # Тёплое солнце справа сверху.
-    radial_glow(img, 820, 600, 330, (255, 244, 196), strength=0.95, steps=30)
-    radial_glow(img, 820, 600, 120, (255, 252, 230), strength=1.0, steps=18)
+    # Тёплое солнце справа: в портрете выглядывает из-за правого края арены.
+    radial_glow(img, 935, 640, 330, (255, 244, 196), strength=0.95, steps=30)
+    radial_glow(img, 935, 640, 120, (255, 252, 230), strength=1.0, steps=18)
     d = ImageDraw.Draw(img)
-    d.ellipse(box((820 - 58, 600 - 58, 820 + 58, 600 + 58)),
+    d.ellipse(box((935 - 58, 640 - 58, 935 + 58, 640 + 58)),
               fill=(255, 249, 222, 230))
 
     # Дальние размытые облака.
@@ -247,10 +247,10 @@ def main():
     paste_cloud(img, 980, 1780, 400, 200, alpha=115, blur=4.5)
 
     # Парящие острова по краям.
-    draw_island(img, 170, 1040, 300, 190, alpha=225,
+    draw_island(img, 170, 1000, 300, 190, alpha=225,
                 grass=(122, 173, 93, 255), rock=(106, 137, 168, 255),
                 rock_dark=(79, 106, 136, 255))
-    draw_island(img, 930, 1190, 340, 215, alpha=215,
+    draw_island(img, 930, 1080, 340, 215, alpha=215,
                 grass=(112, 162, 90, 255), rock=(98, 129, 160, 255),
                 rock_dark=(72, 99, 129, 255))
     draw_island(img, 300, 1580, 160, 110, alpha=120,
