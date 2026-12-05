@@ -60,7 +60,7 @@ function on_message(self, message_id, message, sender)
 
 	elseif message_id == hash("change_world") then
 		local world_id = message.world_id or 1
-		if world_id < 1 or world_id > 4 then world_id = 1 end
+		if world_id < 1 or world_id > 5 then world_id = 1 end
 		load_world(self, world_id)
 	end
 end

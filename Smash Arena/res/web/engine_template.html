@@ -8,6 +8,71 @@
         <!-- The above 4 meta tags *must* come first in the head; any other head content must come *after* these tags -->
         <script type="text/javascript" src="GameAnalytics.js"></script>
 
+        <!-- Poki SDK: грузим только на доменах Poki, на других порталах helpers no-op. -->
+        <script type="text/javascript">
+            if (/(^|\.)poki\.(com|io)$/i.test(location.hostname)) {
+                document.write('<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"><\/script>');
+            }
+        </script>
+        <script type="text/javascript">
+            window._pokiReady = false;
+            window._pokiQueue = [];
+            window._pokiRun = function (name) {
+                var args = Array.prototype.slice.call(arguments, 1);
+                function run() {
+                    try {
+                        if (!window.PokiSDK) return;
+                        if (name === 'gameplayStart') window.PokiSDK.gameplayStart();
+                        else if (name === 'gameplayStop') window.PokiSDK.gameplayStop();
+                        else if (name === 'gameLoadingFinished') window.PokiSDK.gameLoadingFinished();
+                        else if (name === 'commercialBreak') {
+                            window._interstitialState = 'loading';
+                            if (typeof window.PokiSDK.commercialBreak !== 'function') {
+                                window._interstitialState = 'failed';
+                                return;
+                            }
+                            window.PokiSDK.commercialBreak().then(function () {
+                                window._interstitialState = 'closed';
+                            }).catch(function () {
+                                window._interstitialState = 'failed';
+                            });
+                        } else if (name === 'rewardedBreak') {
+                            window._rewardedState = 'loading';
+                            window._rewardedEarned = false;
+                            if (typeof window.PokiSDK.rewardedBreak !== 'function') {
+                                window._rewardedState = 'failed';
+                                return;
+                            }
+                            window.PokiSDK.rewardedBreak().then(function (withReward) {
+                                window._rewardedEarned = !!withReward;
+                                window._rewardedState = withReward ? 'rewarded' : 'closed';
+                            }).catch(function () {
+                                window._rewardedState = 'failed';
+                            });
+                        }
+                    } catch (e) {}
+                }
+                if (window._pokiReady) run();
+                else window._pokiQueue.push(run);
+            };
+            if (window.PokiSDK) {
+                window.PokiSDK.init().then(function () {
+                    window._pokiReady = true;
+                    var q = window._pokiQueue;
+                    window._pokiQueue = [];
+                    for (var i = 0; i < q.length; i++) q[i]();
+                    if (window.PokiSDK.setDebug) window.PokiSDK.setDebug(false);
+                }).catch(function () {
+                    window._pokiReady = true;
+                    var q = window._pokiQueue;
+                    window._pokiQueue = [];
+                    for (var i = 0; i < q.length; i++) q[i]();
+                });
+            } else {
+                window._pokiReady = true;
+            }
+        </script>
+
         <title>Smash Arena 1.0</title>
         <style type="text/css">
             /* Disable user selection to avoid strange bug in Chrome on Windows:

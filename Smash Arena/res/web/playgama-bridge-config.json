@@ -59,8 +59,8 @@
         "interstitial": {},
         "rewarded": {},
         "useBuiltInErrorPopup": false,
-        "minimumDelayBetweenInterstitial": 60,
-        "initialInterstitialDelay": 0,
+        "minimumDelayBetweenInterstitial": 180,
+        "initialInterstitialDelay": 300,
         "backfillId": ""
     },
     "payments": [],

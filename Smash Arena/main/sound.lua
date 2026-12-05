@@ -23,7 +23,7 @@ local function can_play(sound_type, min_interval)
 	return true
 end
 
-function M.play_hit(extra_gain)
+function M.play_hit(extra_gain, pitch_speed)
 	if not can_play("hit", 0.05) then return end
 	local sfx_vol = M.current_sfx_volume or 1.0
 	if sfx_vol <= 0.001 then return end
@@ -32,16 +32,16 @@ function M.play_hit(extra_gain)
 		gain = gain * extra_gain
 	end
 	local hit_id = math.random() > 0.5 and "#hit_1" or "#hit_2"
-	pcall(msg.post, SOUND_MANAGER_URL, "play_sound", { id = hit_id, gain = gain })
+	pcall(msg.post, SOUND_MANAGER_URL, "play_sound", { id = hit_id, gain = gain, speed = pitch_speed or 1.0 })
 end
 
-function M.play_bounce(is_heavy)
+function M.play_bounce(is_heavy, pitch_speed)
 	if not can_play("bounce", 0.06) then return end
 	local sfx_vol = M.current_sfx_volume or 1.0
 	if sfx_vol <= 0.001 then return end
 	local gain = (0.85 + math.random() * 0.25) * sfx_vol
 	local bounce_id = is_heavy and "#bounce_heavy" or "#bounce"
-	pcall(msg.post, SOUND_MANAGER_URL, "play_sound", { id = bounce_id, gain = gain })
+	pcall(msg.post, SOUND_MANAGER_URL, "play_sound", { id = bounce_id, gain = gain, speed = pitch_speed or 1.0 })
 end
 
 function M.play_sound(sound_id, gain)

@@ -13,6 +13,12 @@ M.unit_to_slot = {}
 M.all_units = {} 
 M.unit_data = {}
 M.active_unit_id = nil
+M.aim_target_pos = nil
+M.combo_count = 0
+
+-- Hit-stop: пока is_time_frozen равен true, физика юнитов заморожена.
+M.is_time_frozen = false
+M.frozen_velocities = {}
 
 function M.reset()
 	M.teams = { [1] = {}, [2] = {} }
@@ -22,6 +28,10 @@ function M.reset()
 	M.all_units = {}
 	M.unit_data = {}
 	M.active_unit_id = nil
+	M.aim_target_pos = nil
+	M.combo_count = 0
+	M.is_time_frozen = false
+	M.frozen_velocities = {}
 end
 
 function M.register_unit(id, team, hero_id, level, hp)
@@ -59,12 +69,15 @@ function M.remove_unit(id, team)
 		M.unit_data[id].is_dead = true
 	end
 
-	-- Удаляем только из очереди ходов живых бойцов
+	-- Удаляем только из очереди ходов живых бойцов.
+	-- team_indices указывает на СЛЕДУЮЩЕГО юнита, поэтому индекс нужно
+	-- сдвигать только если удалённый боец стоял ДО него. При i == index
+	-- на освободившееся место встаёт следующий юнит, и сдвиг пропустил бы ход.
 	local t = M.teams[team]
 	for i, unit_id in ipairs(t) do
 		if unit_id == id then
 			table.remove(t, i)
-			if i <= M.team_indices[team] and M.team_indices[team] > 1 then
+			if i < M.team_indices[team] then
 				M.team_indices[team] = M.team_indices[team] - 1
 			end
 			break
@@ -104,6 +117,42 @@ function M.is_everyone_stopped()
 		end
 	end
 	return true
+end
+
+-- Замораживает юнитов на время hit-stop, сохраняя их скорости.
+-- Возвращает false, если заморозка уже активна.
+function M.freeze_units()
+	if M.is_time_frozen then
+		return false
+	end
+
+	M.frozen_velocities = {}
+	for id, _ in pairs(M.all_units) do
+		local url = msg.url(nil, id, "collisionobject")
+		local ok, vel = pcall(go.get, url, "linear_velocity")
+		if ok and vel then
+			M.frozen_velocities[id] = vel
+			pcall(go.set, url, "linear_velocity", vmath.vector3(0, 0, 0))
+		end
+	end
+
+	M.is_time_frozen = true
+	return true
+end
+
+-- Возвращает юнитам скорости, сохранённые в freeze_units().
+function M.unfreeze_units()
+	if not M.is_time_frozen then
+		return
+	end
+
+	M.is_time_frozen = false
+	for id, vel in pairs(M.frozen_velocities) do
+		if go.exists(id) then
+			pcall(go.set, msg.url(nil, id, "collisionobject"), "linear_velocity", vel)
+		end
+	end
+	M.frozen_velocities = {}
 end
 
 return M

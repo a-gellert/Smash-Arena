@@ -40,17 +40,43 @@ local function check_game_over(self)
 	msg.post("main:/input_manager", "set_target", { id = nil })
 	msg.post("/gui#game", "refresh_queue")
 
+	-- Запоминаем арену до возможного сброса selected_world при поражении.
+	local played_world = state.selected_world or 1
+
 	if enemy_alive == 0 and player_alive > 0 then
 		-- ИСТИННАЯ ПОБЕДА: только когда все враги мертвы и игрок жив!
 		local prestige = math.random(28, 35)
-		local coins = math.random(33, 60)
-		state.add(prestige, coins, 0)
-		msg.post("/gui#game", "game_over", { victory = true, coins = coins, prestige = prestige })
+		local coins = math.random(45, 75)
+		local progress = state.register_battle(true)
+		state.apply_battle_rewards(prestige, coins)
+		msg.post("/gui#game", "game_over", {
+			victory = true,
+			coins = coins,
+			prestige = prestige,
+			world = played_world,
+			new_heroes = progress.new_heroes,
+			chest_seconds = progress.chest_seconds,
+			battles_played = progress.battles_played,
+			battles_won = progress.battles_won,
+		})
 	else
-		-- ПОРАЖЕНИЕ: бойцы игрока уничтожены (или взаимное уничтожение 0 vs 0)
-		local prestige = math.random(-30, -27)
+		-- ПОРАЖЕНИЕ: бойцы игрока уничтожены (или взаимное уничтожение 0 vs 0).
+		-- Проигрыш списывает престиж (не ниже нуля) и даёт небольшое утешение золотом.
+		local loss = math.random(27, 30)
 		local coins = math.random(1, 10)
-		msg.post("/gui#game", "game_over", { victory = false, coins = coins, prestige = prestige })
+		local applied_loss = math.min(state.prestige or 0, loss)
+		local progress = state.register_battle(false)
+		state.apply_battle_rewards(-applied_loss, coins)
+		msg.post("/gui#game", "game_over", {
+			victory = false,
+			coins = coins,
+			prestige = -applied_loss,
+			world = played_world,
+			new_heroes = progress.new_heroes,
+			chest_seconds = progress.chest_seconds,
+			battles_played = progress.battles_played,
+			battles_won = progress.battles_won,
+		})
 	end
 
 	return true
@@ -150,6 +176,8 @@ local function activate_next_unit(self)
 
 	if next_unit and go.exists(next_unit) then
 		unit_manager.active_unit_id = next_unit
+		unit_manager.combo_count = 0
+		unit_manager.aim_target_pos = nil
 		msg.post("/gui#game", "refresh_queue")
 
 		if team_id == 1 then
@@ -177,6 +205,24 @@ function init(self)
 	self.battle_id = 0
 	self.battle_active = false
 	self.game_over_sent = false
+	self.freeze_token = 0
+end
+
+-- Короткая заморозка физики (hit-stop). В Defold 1.14+ глобального
+-- масштабирования времени нет, поэтому эффект делается через скорости юнитов.
+local function freeze_frame(self, duration)
+	self.freeze_token = (self.freeze_token or 0) + 1
+	local token = self.freeze_token
+	unit_manager.freeze_units()
+	timer.delay(duration or 0.045, false, function()
+		if self.freeze_token == token then
+			unit_manager.unfreeze_units()
+		end
+	end)
+end
+
+function final(self)
+	unit_manager.unfreeze_units()
 end
 
 local function check_and_switch(self)
@@ -205,6 +251,8 @@ function on_message(self, message_id, message, sender)
 	-- 1. Создание битвы
 	if message_id == hash("init_battle") then
 		self.battle_id = (self.battle_id or 0) + 1
+		self.freeze_token = (self.freeze_token or 0) + 1
+		unit_manager.unfreeze_units()
 		self.battle_active = true
 		self.game_over_sent = false
 		local current_battle = self.battle_id
@@ -221,10 +269,13 @@ function on_message(self, message_id, message, sender)
 			[3] = { x = math.random(25, 60),   y = math.random(70, 170) },
 			[4] = { x = math.random(25, 130),  y = math.random(30, 70) }
 		}
+		local team_size = (state.get_battle_team_size and state.get_battle_team_size()) or 4
+		local formation_slots = { [2] = { 2, 3 }, [3] = { 1, 2, 3 }, [4] = { 1, 2, 3, 4 } }
+		local slots = formation_slots[team_size] or formation_slots[4]
 
 		-- Спавн команды ИГРОКА
-		for i = 1, 4 do
-			local offset = formation_offsets[i]
+		for i = 1, team_size do
+			local offset = formation_offsets[slots[i]]
 			local spawn_pos = vmath.vector3(0 + offset.x, player_y - offset.y, 0)
 
 			local h_id = state.active_deck[i]
@@ -238,8 +289,8 @@ function on_message(self, message_id, message, sender)
 		end
 
 		-- Спавн команды ВРАГА
-		for i = 1, 4 do
-			local offset = formation_offsets[i]
+		for i = 1, team_size do
+			local offset = formation_offsets[slots[i]]
 			local spawn_pos = vmath.vector3(0 + offset.x, enemy_y + offset.y, 0)
 
 			local h_id = state.enemy_deck[i]
@@ -259,7 +310,14 @@ function on_message(self, message_id, message, sender)
 			end
 		end)
 
+	elseif message_id == hash("hit_stop") then
+		if not unit_manager.is_time_frozen then
+			freeze_frame(self, message.duration or 0.045)
+		end
+
 	elseif message_id == hash("cleanup_battle") then
+		self.freeze_token = (self.freeze_token or 0) + 1
+		unit_manager.unfreeze_units()
 		self.battle_active = false
 		self.game_over_sent = true
 		self.battle_id = (self.battle_id or 0) + 1
@@ -304,19 +362,11 @@ function on_message(self, message_id, message, sender)
 			-- 1. Экранная вспышка в GUI
 			msg.post("/gui#game", "trigger_slowmo_flash")
 			-- 2. Сверхсочный звук завершающего удара
-			sound.play_hit(2.2)
+			sound.play_hit(2.2, 0.9)
 			-- 3. Тряска экрана
 			pcall(rendercam.shake, 14, 0.45)
-			-- 4. Замедление всех оставшихся физических тел (эффект замедленного времени)
-			for uid, _ in pairs(unit_manager.all_units) do
-				if go.exists(uid) then
-					local col = msg.url(nil, uid, "collisionobject")
-					local ok_v, v = pcall(go.get, col, "linear_velocity")
-					if ok_v and v and vmath.length(v) > 0 then
-						pcall(go.set, col, "linear_velocity", v * 0.15)
-					end
-				end
-			end
+			-- 4. Кинематографичная заморозка на 0.35 сек при добивании последнего врага.
+			freeze_frame(self, 0.35)
 			-- 5. Плавный зум камеры на место решающего добивания
 			local kill_pos = message.pos or vmath.vector3(0, 0, 0)
 			local orig_scale = rendercam.get_ortho_scale() or 1.0
@@ -326,7 +376,7 @@ function on_message(self, message_id, message, sender)
 
 			-- 6. Задержка кинематографического момента перед победным экраном
 			local current_battle = self.battle_id
-			timer.delay(0.85, false, function()
+			timer.delay(0.55, false, function()
 				if self.battle_active and not self.game_over_sent and self.battle_id == current_battle then
 					rendercam.set_ortho_scale(orig_scale)
 					rendercam.pan(-pan_offset.x, -pan_offset.y)
@@ -348,15 +398,14 @@ function on_message(self, message_id, message, sender)
 	if message_id == hash("trigger_wave") then
 		local wave_pos = message.pos
 		local radius = message.radius -- Радиус поражения волны
-		print("rad".. radius)
 		local force_mult = message.force -- Базовая сила из абилки (ability_value)
 		local owner_id = message.owner_id
 
 
 		-- Перебираем всех юнитов через наш менеджер
 		for target_id, _ in pairs(unit_manager.all_units) do
-			-- Не бьем сами себя
-			if target_id ~= owner_id then
+			-- Не бьем сами себя и не трогаем уже удалённый объект
+			if target_id ~= owner_id and go.exists(target_id) then
 				local target_pos = go.get_world_position(target_id)
 				local dist = vmath.length(target_pos - wave_pos)
 

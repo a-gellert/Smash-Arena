@@ -1,16 +1,16 @@
 emitters {
   mode: PLAY_MODE_ONCE
-  duration: 0.5
+  duration: 0.25
   space: EMISSION_SPACE_EMITTER
-  tile_source: "/druid/druid.atlas"
-  animation: "pixel"
+  tile_source: "/assets/atlas/gui.atlas"
+  animation: "spark"
   material: "/builtins/materials/particlefx.material"
-  max_particle_count: 24
-  type: EMITTER_TYPE_BOX
+  max_particle_count: 10
+  type: EMITTER_TYPE_CIRCLE
   properties {
     key: EMITTER_KEY_SPAWN_RATE
     points {
-      y: 50.0
+      y: 45.0
     }
   }
   properties {

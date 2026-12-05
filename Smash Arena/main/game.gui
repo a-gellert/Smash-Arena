@@ -461,80 +461,49 @@ nodes {
   }
   type: TYPE_BOX
   id: "main_game"
-  adjust_mode: ADJUST_MODE_STRETCH
   inherit_alpha: true
   size_mode: SIZE_MODE_AUTO
   visible: false
 }
 nodes {
   position {
-    y: 350.0
+    x: -24.0
+    y: 342.0
   }
   size {
-    x: 390.0
-    y: 80.0
-  }
-  color {
-    x: 0.2
-    y: 0.2
-    z: 0.2
+    x: 292.0
+    y: 74.0
   }
   type: TYPE_BOX
+  texture: "gui/hud_bar"
   id: "header"
   yanchor: YANCHOR_TOP
-  adjust_mode: ADJUST_MODE_STRETCH
   parent: "main_game"
   inherit_alpha: true
-  alpha: 0.7
-  size_mode: SIZE_MODE_AUTO
+  slice9 {
+    x: 24.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
 }
 nodes {
   position {
-    x: 160.0
+    x: -120.0
   }
   size {
-    x: 50.0
-    y: 50.0
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
-  texture: "gui/btn_red"
-  id: "quit_btn"
-  parent: "header"
-}
-nodes {
-  size {
-    x: 32.0
-    y: 32.0
-  }
-  type: TYPE_BOX
-  texture: "gui/cancel"
-  id: "box4"
-  parent: "quit_btn"
-  inherit_alpha: true
-}
-nodes {
-  position {
-    x: -100.0
-  }
-  size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
-  }
-  type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_5"
   parent: "header"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -543,27 +512,21 @@ nodes {
 }
 nodes {
   position {
-    x: -35.0
+    x: -50.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_6"
   parent: "header"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -572,27 +535,21 @@ nodes {
 }
 nodes {
   position {
-    x: 30.0
+    x: 20.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_7"
   parent: "header"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -601,27 +558,21 @@ nodes {
 }
 nodes {
   position {
-    x: 95.0
+    x: 90.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_8"
   parent: "header"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -652,27 +603,77 @@ nodes {
   id: "text2"
   parent: "header"
   outline_alpha: 0.0
+  visible: false
 }
 nodes {
   position {
-    y: -350.0
+    x: 162.0
+    y: 342.0
   }
   size {
-    x: 390.0
-    y: 80.0
-  }
-  color {
-    y: 0.8
-    z: 0.8
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
-  id: "queue_panel"
+  texture: "gui/pause_btn"
+  id: "quit_btn"
+  xanchor: XANCHOR_RIGHT
   yanchor: YANCHOR_TOP
-  adjust_mode: ADJUST_MODE_STRETCH
+  parent: "main_game"
+}
+nodes {
+  size {
+    x: 32.0
+    y: 32.0
+  }
+  type: TYPE_BOX
+  texture: "gui/cancel"
+  id: "box4"
+  parent: "quit_btn"
+  inherit_alpha: true
+  visible: false
+}
+nodes {
+  position {
+    y: -332.0
+  }
+  size {
+    x: 292.0
+    y: 78.0
+  }
+  type: TYPE_BOX
+  texture: "gui/hud_bar"
+  id: "queue_panel"
+  yanchor: YANCHOR_BOTTOM
   parent: "main_game"
   inherit_alpha: true
-  alpha: 0.33
-  size_mode: SIZE_MODE_AUTO
+  slice9 {
+    x: 24.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+}
+nodes {
+  position {
+    x: -102.0
+  }
+  size {
+    x: 68.0
+    y: 68.0
+  }
+  type: TYPE_BOX
+  texture: "gui/hud_active_bg"
+  id: "active_slot_bg"
+  parent: "queue_panel"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+  enabled: false
 }
 nodes {
   size {
@@ -689,30 +690,25 @@ nodes {
   parent: "queue_panel"
   alpha: 0.7
   size_mode: SIZE_MODE_AUTO
+  visible: false
 }
 nodes {
   position {
-    x: -100.0
+    x: -120.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_1"
   parent: "queue_panel"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -721,27 +717,21 @@ nodes {
 }
 nodes {
   position {
-    x: -35.0
+    x: -50.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_2"
   parent: "queue_panel"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -750,27 +740,21 @@ nodes {
 }
 nodes {
   position {
-    x: 30.0
+    x: 20.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_3"
   parent: "queue_panel"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -779,27 +763,21 @@ nodes {
 }
 nodes {
   position {
-    x: 95.0
+    x: 90.0
   }
   size {
-    x: 60.0
-    y: 60.0
-  }
-  color {
-    x: 0.5019608
-    y: 0.5019608
-    z: 0.5019608
+    x: 62.0
+    y: 62.0
   }
   type: TYPE_BOX
+  texture: "gui/chip_ring"
   id: "unit_icon_4"
   parent: "queue_panel"
-  alpha: 0.76
-  size_mode: SIZE_MODE_AUTO
 }
 nodes {
   size {
-    x: 55.0
-    y: 55.0
+    x: 46.0
+    y: 46.0
   }
   type: TYPE_BOX
   texture: "units/berserker"
@@ -830,6 +808,7 @@ nodes {
   id: "text3"
   parent: "queue_panel"
   outline_alpha: 0.0
+  visible: false
 }
 nodes {
   size {
@@ -843,6 +822,7 @@ nodes {
   line_break: true
   parent: "main_game"
   alpha: 0.0
+  visible: false
 }
 nodes {
   size {
@@ -902,7 +882,7 @@ nodes {
 }
 nodes {
   position {
-    y: -50.0
+    y: 32.0
   }
   scale {
     x: 0.25
@@ -969,7 +949,7 @@ nodes {
   }
   size {
     x: 40.0
-    y: 32.0
+    y: 40.0
   }
   type: TYPE_BOX
   texture: "gui/prestige"
@@ -1007,7 +987,7 @@ nodes {
 }
 nodes {
   position {
-    y: -200.0
+    y: -196.0
   }
   size {
     x: 160.0
@@ -1038,6 +1018,80 @@ nodes {
   inherit_alpha: true
   alpha: 0.84
   outline_alpha: 0.1
+}
+nodes {
+  position {
+    y: -62.0
+  }
+  size {
+    x: 230.0
+    y: 46.0
+  }
+  type: TYPE_BOX
+  texture: "gui/btn_purple"
+  id: "double_reward_btn"
+  parent: "end_screen"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+  enabled: false
+}
+nodes {
+  scale {
+    x: 0.55
+    y: 0.55
+  }
+  size {
+    x: 230.0
+    y: 40.0
+  }
+  type: TYPE_TEXT
+  text: "x2 REWARD (AD)"
+  font: "druid_text_bold"
+  id: "double_reward_txt"
+  parent: "double_reward_btn"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    y: -118.0
+  }
+  size {
+    x: 250.0
+    y: 52.0
+  }
+  type: TYPE_BOX
+  texture: "gui/btn_blue"
+  id: "quick_upgrade_btn"
+  parent: "end_screen"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+  enabled: false
+}
+nodes {
+  scale {
+    x: 0.55
+    y: 0.55
+  }
+  size {
+    x: 250.0
+    y: 40.0
+  }
+  type: TYPE_TEXT
+  text: "UPGRADE"
+  font: "druid_text_bold"
+  id: "quick_upgrade_txt"
+  parent: "quick_upgrade_btn"
+  inherit_alpha: true
 }
 nodes {
   size {
@@ -1395,8 +1449,8 @@ nodes {
     y: 0.3
   }
   size {
-    x: 256.0
-    y: 590.0
+    x: 44.0
+    y: 84.0
   }
   type: TYPE_BOX
   texture: "gui/finger"
@@ -1431,6 +1485,7 @@ nodes {
   line_break: true
   parent: "main_game"
   inherit_alpha: true
+  visible: false
 }
 nodes {
   size {
@@ -1447,33 +1502,152 @@ nodes {
   position {
     x: -932.0
   }
-  color {
-    x: 0.101960786
-    y: 0.3019608
-    z: 0.3019608
-  }
   type: TYPE_BOX
   texture: "gui/background"
   id: "back"
   parent: "main_game"
   inherit_alpha: true
+  visible: false
   size_mode: SIZE_MODE_AUTO
 }
 nodes {
   position {
     x: 932.0
   }
-  color {
-    x: 0.101960786
-    y: 0.3019608
-    z: 0.3019608
-  }
   type: TYPE_BOX
   texture: "gui/background"
   id: "back1"
   parent: "main_game"
   inherit_alpha: true
+  visible: false
   size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    y: 240.0
+  }
+  scale {
+    x: 0.7
+    y: 0.7
+  }
+  size {
+    x: 360.0
+    y: 54.0
+  }
+  color {
+    y: 0.82
+    z: 0.25
+  }
+  type: TYPE_TEXT
+  font: "druid_text_bold"
+  id: "unlock_toast"
+  parent: "main_game"
+  inherit_alpha: true
+  alpha: 0.0
+}
+nodes {
+  size {
+    x: 400.0
+    y: 800.0
+  }
+  color {
+    x: 0.05
+    y: 0.07
+    z: 0.12
+  }
+  type: TYPE_BOX
+  id: "pause_panel"
+  parent: "main_game"
+  inherit_alpha: true
+  alpha: 0.78
+  enabled: false
+}
+nodes {
+  position {
+    y: 96.0
+  }
+  size {
+    x: 320.0
+    y: 80.0
+  }
+  type: TYPE_TEXT
+  text: "PAUSED"
+  font: "druid_text_bold"
+  id: "pause_title"
+  parent: "pause_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    y: -12.0
+  }
+  size {
+    x: 230.0
+    y: 64.0
+  }
+  type: TYPE_BOX
+  texture: "gui/btn_blue"
+  id: "pause_resume_btn"
+  parent: "pause_panel"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+}
+nodes {
+  scale {
+    x: 0.7
+    y: 0.7
+  }
+  size {
+    x: 230.0
+    y: 64.0
+  }
+  type: TYPE_TEXT
+  text: "RESUME"
+  font: "druid_text_bold"
+  id: "pause_resume_txt"
+  parent: "pause_resume_btn"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    y: -96.0
+  }
+  size {
+    x: 230.0
+    y: 64.0
+  }
+  type: TYPE_BOX
+  texture: "gui/btn_red"
+  id: "pause_quit_btn"
+  parent: "pause_panel"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+}
+nodes {
+  scale {
+    x: 0.7
+    y: 0.7
+  }
+  size {
+    x: 230.0
+    y: 64.0
+  }
+  type: TYPE_TEXT
+  text: "QUIT"
+  font: "druid_text_bold"
+  id: "pause_quit_txt"
+  parent: "pause_quit_btn"
+  inherit_alpha: true
 }
 nodes {
   position {
@@ -1926,7 +2100,7 @@ nodes {
     y: 0.4
   }
   size {
-    x: 500.0
+    x: 460.0
     y: 120.0
   }
   color {
@@ -3009,6 +3183,107 @@ nodes {
   parent: "ch_template_4"
 }
 nodes {
+  position {
+    y: 296.0
+  }
+  size {
+    x: 360.0
+    y: 48.0
+  }
+  type: TYPE_BOX
+  texture: "gui/panel"
+  id: "hero_progress_panel"
+  parent: "tab_play"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+}
+nodes {
+  position {
+    x: -150.0
+  }
+  size {
+    x: 34.0
+    y: 34.0
+  }
+  color {
+    x: 0.12
+    y: 0.14
+    z: 0.2
+  }
+  type: TYPE_BOX
+  texture: "units/paladin"
+  id: "next_hero_icon"
+  parent: "hero_progress_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 32.0
+    y: 9.0
+  }
+  scale {
+    x: 0.5
+    y: 0.5
+  }
+  size {
+    x: 250.0
+    y: 22.0
+  }
+  color {
+    x: 0.1
+    y: 0.13
+    z: 0.2
+  }
+  type: TYPE_TEXT
+  text: "NEXT HERO 0/3"
+  font: "druid_text_bold"
+  id: "hero_progress_title"
+  parent: "hero_progress_panel"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 32.0
+    y: -12.0
+  }
+  size {
+    x: 190.0
+    y: 10.0
+  }
+  color {
+    x: 0.1
+    y: 0.13
+    z: 0.2
+  }
+  type: TYPE_BOX
+  id: "hero_progress_bg"
+  parent: "hero_progress_panel"
+  inherit_alpha: true
+  alpha: 0.22
+}
+nodes {
+  position {
+    x: -95.0
+  }
+  size {
+    y: 10.0
+  }
+  color {
+    x: 0.18
+    y: 0.44
+    z: 0.96
+  }
+  type: TYPE_BOX
+  id: "hero_progress_fill"
+  pivot: PIVOT_W
+  parent: "hero_progress_bg"
+}
+nodes {
   size {
     x: 390.0
     y: 800.0
@@ -3494,7 +3769,7 @@ nodes {
   }
   size {
     x: 40.0
-    y: 36.0
+    y: 40.0
   }
   type: TYPE_BOX
   texture: "gui/almaz"
@@ -3533,7 +3808,7 @@ nodes {
 }
 nodes {
   position {
-    y: -120.0
+    y: -84.0
   }
   scale {
     x: 0.52
@@ -3541,7 +3816,7 @@ nodes {
   }
   size {
     x: 580.0
-    y: 130.0
+    y: 70.0
   }
   type: TYPE_TEXT
   text: "Cards Reward"
@@ -3609,6 +3884,43 @@ nodes {
   inherit_alpha: true
   alpha: 0.84
   outline_alpha: 0.1
+}
+nodes {
+  position {
+    y: -145.0
+  }
+  size {
+    x: 230.0
+    y: 40.0
+  }
+  type: TYPE_BOX
+  texture: "gui/btn_purple"
+  id: "free_chest_btn"
+  parent: "end_screen1"
+  inherit_alpha: true
+  slice9 {
+    x: 16.0
+    y: 16.0
+    z: 16.0
+    w: 16.0
+  }
+  enabled: false
+}
+nodes {
+  scale {
+    x: 0.5
+    y: 0.5
+  }
+  size {
+    x: 230.0
+    y: 36.0
+  }
+  type: TYPE_TEXT
+  text: "FREE (AD)"
+  font: "druid_text_bold"
+  id: "free_chest_txt"
+  parent: "free_chest_btn"
+  inherit_alpha: true
 }
 nodes {
   type: TYPE_BOX

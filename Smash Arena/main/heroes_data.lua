@@ -56,9 +56,9 @@ M.chest_config = {
 		name_en = "Common Chest",
 		name_ru = "Обычный сундук",
 		color = vmath.vector4(0.5, 0.5, 0.5, 1),
-		time = 60, -- секунд
-		gold_min = 20, gold_max = 50,
-		cards_count = 5,
+		time = 10, -- секунд: сундук открывается почти сразу после первого боя
+		gold_min = 30, gold_max = 60,
+		cards_count = 6,
 		rarity_chances = { common = 1.0, rare = 0.1, epic = 0.0 }
 	},
 	[2] = { -- Rare
@@ -66,9 +66,9 @@ M.chest_config = {
 		name_en = "Rare Chest",
 		name_ru = "Редкий сундук",
 		color = vmath.vector4(0.2, 0.6, 1, 1),
-		time = 1800, -- 30 минут
-		gold_min = 100, gold_max = 250,
-		cards_count = 20,
+		time = 120, -- 2 минуты
+		gold_min = 120, gold_max = 220,
+		cards_count = 18,
 		rarity_chances = { common = 1.0, rare = 1.0, epic = 0.05 }
 	},
 	[3] = { -- Epic
@@ -76,9 +76,9 @@ M.chest_config = {
 		name_en = "Epic Chest",
 		name_ru = "Эпический сундук",
 		color = vmath.vector4(0.7, 0.2, 1, 1),
-		time = 21600, -- 6 часов
-		gold_min = 500, gold_max = 800,
-		cards_count = 50,
+		time = 360, -- 6 минут
+		gold_min = 400, gold_max = 700,
+		cards_count = 40,
 		rarity_chances = { common = 1.0, rare = 1.0, epic = 1.0 }
 	},
 	[4] = { -- Legendary
@@ -86,9 +86,9 @@ M.chest_config = {
 		name_en = "Legendary Chest",
 		name_ru = "Легендарный сундук",
 		color = vmath.vector4(1, 0.8, 0, 1),
-		time = 86400, -- 24 часа
-		gold_min = 2000, gold_max = 3500,
-		cards_count = 1,
+		time = 480, -- 8 минут
+		gold_min = 1500, gold_max = 2500,
+		cards_count = 60,
 		rarity_chances = { common = 0, rare = 0, epic = 0, legendary = 1.0 }
 	}
 }

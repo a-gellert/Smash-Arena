@@ -1,0 +1,53 @@
+-- entities/sky/background.script
+-- Небо боевой сцены: масштабируется под текущий аспект экрана (cover),
+-- чтобы фон всегда заполнял вьюпорт и в портрете, и в ландшафте.
+local rendercam = require "rendercam.rendercam"
+
+local BASE_W = 1080
+local BASE_H = 1920
+
+-- Минимальный вьюпорт камеры из main.collection (viewArea 390x780).
+local MIN_VIEW_W = 390
+local MIN_VIEW_H = 780
+local MARGIN = 1.22
+
+local function fit(self)
+	local win_x = rendercam.window.x
+	local win_y = rendercam.window.y
+	if not win_x or win_x <= 0 or not win_y or win_y <= 0 then
+		return false
+	end
+
+	-- Камера expandView держит как минимум 390x780 и расширяется по аспекту окна.
+	local aspect = win_x / win_y
+	local view_h = math.max(MIN_VIEW_H, MIN_VIEW_W / aspect)
+	local view_w = view_h * aspect
+
+	-- Cover: фон больше вьюпорта по обеим осям, лишнее обрезается.
+	local scale = math.max(view_w * MARGIN / BASE_W, view_h * MARGIN / BASE_H)
+	go.set("#sprite", "size", vmath.vector3(BASE_W * scale, BASE_H * scale, 0))
+	self.fitted = true
+	return true
+end
+
+function init(self)
+	self.fitted = false
+	rendercam.add_window_listener(msg.url())
+	fit(self)
+end
+
+function update(self, dt)
+	if not self.fitted then
+		fit(self)
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("window_update") then
+		fit(self)
+	end
+end
+
+function final(self)
+	rendercam.remove_window_listener(msg.url())
+end

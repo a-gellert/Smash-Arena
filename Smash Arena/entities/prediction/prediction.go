@@ -1,11 +1,16 @@
 embedded_components {
   id: "ghost"
   type: "sprite"
-  data: "default_animation: \"ui_circle_64\"\n"
+  data: "default_animation: \"aim_ghost\"\n"
   "material: \"/builtins/materials/sprite.material\"\n"
+  "size {\n"
+  "  x: 64.0\n"
+  "  y: 64.0\n"
+  "}\n"
+  "size_mode: SIZE_MODE_MANUAL\n"
   "textures {\n"
   "  sampler: \"texture_sampler\"\n"
-  "  texture: \"/druid/druid.atlas\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
   "}\n"
   ""
 }

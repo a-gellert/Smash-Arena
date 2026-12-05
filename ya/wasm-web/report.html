@@ -6,12 +6,12 @@
       var report_data = {
   "report_version" : "1.0.0",
   "project_name" : "Smash Arena",
-  "build_timestamp" : 1791131135,
+  "build_timestamp" : 1796450353,
   "build_options" : {
     "architectures" : "wasm-web",
     "with-symbols" : "true",
-    "exclude-gles-sm100" : "false",
-    "platform" : "js-web",
+    "exclude-gles-sm100" : "true",
+    "platform" : "wasm-web",
     "sound-stream-enabled" : "false",
     "output" : "build/default_bundle/",
     "output-glsl120" : "false",
@@ -19,15 +19,15 @@
     "variant" : "release",
     "liveupdate" : "false",
     "strip-executable" : "true",
-    "font-runtime-generation" : "false",
     "output-glsl" : "false",
-    "defoldsdk" : "402218d5544666871f07ecdfa21032a7fb59413f",
+    "defoldsdk" : "ee283d4dad9fa451dd6399d83602e1dc25133681",
     "bundle-output" : "D:\\DProjects\\Smash-Arena\\ya\\wasm-web",
     "output-wgsl" : "false",
     "prometheus-disabled" : "false",
     "archive" : "true",
     "model-split-large-meshes" : "false",
     "output-glsles300" : "false",
+    "model-max-morph-target-texture-height" : "1024",
     "output-glsles100" : "false",
     "verbose" : "true",
     "output-glsl430" : "false",
@@ -37,13 +37,15 @@
     "output-spirv" : "false",
     "texture-compression" : "true",
     "output-msl" : "false",
+    "model-max-morph-target-texture-width" : "1024",
+    "shader-adapters" : "opengles",
     "output-hlsl" : "false",
     "physics-type-2D" : "true"
   },
   "resources" : [ {
-    "file" : "/_generated_872ed49091beb4d9.goc",
-    "size" : 59,
-    "compressed_size" : 60,
+    "file" : "/assets/materials/hp_arc.materialc",
+    "size" : 246,
+    "compressed_size" : 248,
     "encrypted" : false
   }, {
     "file" : "/entities/particle/trail.particlefxc",
@@ -51,9 +53,19 @@
     "compressed_size" : 484,
     "encrypted" : false
   }, {
+    "file" : "/_generated_Roboto-Bold_2e088f2b8cb48941.glyph_bankc",
+    "size" : 109998,
+    "compressed_size" : 89100,
+    "encrypted" : false
+  }, {
     "file" : "/entities/damage_text/damage_text.scriptc",
     "size" : 459,
     "compressed_size" : 332,
+    "encrypted" : true
+  }, {
+    "file" : "/_generated_cf121b426431895e.goc",
+    "size" : 64,
+    "compressed_size" : 64,
     "encrypted" : false
   }, {
     "file" : "/entities/arena/visuals/arena_1.collectionc",
@@ -66,14 +78,24 @@
     "compressed_size" : 116,
     "encrypted" : false
   }, {
+    "file" : "/_generated_a9861c0c698e91f.goc",
+    "size" : 369,
+    "compressed_size" : 220,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_71bd91e3658feaf3.spritec",
+    "size" : 127,
+    "compressed_size" : 116,
+    "encrypted" : false
+  }, {
     "file" : "/_generated_a621852de896bc05.factoryc",
     "size" : 33,
     "compressed_size" : 36,
     "encrypted" : false
   }, {
     "file" : "/main/game.gui_scriptc",
-    "size" : 75131,
-    "compressed_size" : 18456,
+    "size" : 89249,
+    "compressed_size" : 21984,
     "encrypted" : true
   }, {
     "file" : "/rendercam/rendercam.renderc",
@@ -91,19 +113,19 @@
     "compressed_size" : 52,
     "encrypted" : false
   }, {
-    "file" : "/main/utils/input_manager.scriptc",
-    "size" : 4914,
-    "compressed_size" : 2072,
-    "encrypted" : true
-  }, {
-    "file" : "/_generated_c405e86d15e6089d.goc",
-    "size" : 59,
-    "compressed_size" : 60,
+    "file" : "/_generated_b2351511d1d8d962.spritec",
+    "size" : 115,
+    "compressed_size" : 116,
     "encrypted" : false
   }, {
+    "file" : "/main/utils/input_manager.scriptc",
+    "size" : 6904,
+    "compressed_size" : 2924,
+    "encrypted" : true
+  }, {
     "file" : "/assets/audio/hit_1.oggc",
-    "size" : 4298,
-    "compressed_size" : 4008,
+    "size" : 4250,
+    "compressed_size" : 3956,
     "encrypted" : false
   }, {
     "file" : "/_generated_3b58f0f7ba1a5d25.collectionproxyc",
@@ -127,18 +149,23 @@
     "encrypted" : false
   }, {
     "file" : "/builtins/fonts/label-df.materialc",
-    "size" : 65,
-    "compressed_size" : 68,
+    "size" : 137,
+    "compressed_size" : 140,
     "encrypted" : false
   }, {
-    "file" : "/_generated_ffb480b1dea3cdf6.spritec",
-    "size" : 127,
-    "compressed_size" : 116,
+    "file" : "/_generated_cefec20b864d7805.goc",
+    "size" : 64,
+    "compressed_size" : 64,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_46c1abaea89e0791.spritec",
+    "size" : 117,
+    "compressed_size" : 112,
     "encrypted" : false
   }, {
     "file" : "/main/main.collectionc",
-    "size" : 2138,
-    "compressed_size" : 1012,
+    "size" : 2436,
+    "compressed_size" : 1164,
     "encrypted" : false
   }, {
     "file" : "/input/game.input_bindingc",
@@ -161,24 +188,24 @@
     "compressed_size" : 228,
     "encrypted" : false
   }, {
-    "file" : "/_generated_Roboto-Bold_c0592d4f1c4c6aa.glyph_bankc",
-    "size" : 111944,
-    "compressed_size" : 98924,
-    "encrypted" : false
-  }, {
     "file" : "/assets/audio/bounce.soundc",
     "size" : 51,
     "compressed_size" : 52,
     "encrypted" : false
   }, {
-    "file" : "/assets/audio/bounce.oggc",
-    "size" : 4070,
-    "compressed_size" : 3776,
+    "file" : "/assets/atlas/sky.a.texturesetc",
+    "size" : 313,
+    "compressed_size" : 228,
     "encrypted" : false
   }, {
-    "file" : "/_generated_14693d9af6215985.goc",
-    "size" : 59,
-    "compressed_size" : 60,
+    "file" : "/assets/audio/bounce.oggc",
+    "size" : 4022,
+    "compressed_size" : 3724,
+    "encrypted" : false
+  }, {
+    "file" : "/assets/atlas/arena_ice.texturec",
+    "size" : 8388657,
+    "compressed_size" : 101768,
     "encrypted" : false
   }, {
     "file" : "/_generated_f7c03a651d139a66.factoryc",
@@ -188,12 +215,12 @@
   }, {
     "file" : "/assets/atlas/arena_dungeon.texturec",
     "size" : 8388657,
-    "compressed_size" : 284420,
+    "compressed_size" : 111612,
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/arena_forest.texturec",
     "size" : 8388657,
-    "compressed_size" : 452688,
+    "compressed_size" : 304136,
     "encrypted" : false
   }, {
     "file" : "/builtins/graphics/particle_blob.t.texturesetc",
@@ -206,34 +233,44 @@
     "compressed_size" : 232,
     "encrypted" : false
   }, {
+    "file" : "/main/adjust.luac",
+    "size" : 3774,
+    "compressed_size" : 1572,
+    "encrypted" : true
+  }, {
     "file" : "/main/sdk.luac",
-    "size" : 66325,
-    "compressed_size" : 15160,
+    "size" : 71507,
+    "compressed_size" : 16372,
     "encrypted" : true
   }, {
     "file" : "/main/heroes_data.luac",
-    "size" : 9046,
+    "size" : 9042,
     "compressed_size" : 3868,
-    "encrypted" : false
+    "encrypted" : true
   }, {
     "file" : "/shader_-7170045909771754498.spc",
-    "size" : 2000,
-    "compressed_size" : 924,
+    "size" : 1382,
+    "compressed_size" : 792,
     "encrypted" : false
   }, {
     "file" : "/entities/particle/one_shot.scriptc",
     "size" : 329,
     "compressed_size" : 284,
+    "encrypted" : true
+  }, {
+    "file" : "/_generated_b064c13b08a66289.spritec",
+    "size" : 101,
+    "compressed_size" : 104,
     "encrypted" : false
   }, {
     "file" : "/main/unit_manager.luac",
-    "size" : 2381,
-    "compressed_size" : 1116,
-    "encrypted" : false
+    "size" : 3303,
+    "compressed_size" : 1380,
+    "encrypted" : true
   }, {
     "file" : "/shader_7080802899218083337.spc",
-    "size" : 2479,
-    "compressed_size" : 1084,
+    "size" : 1729,
+    "compressed_size" : 936,
     "encrypted" : false
   }, {
     "file" : "/entities/particle/trail.goc",
@@ -241,14 +278,24 @@
     "compressed_size" : 120,
     "encrypted" : false
   }, {
+    "file" : "/_generated_4333d266d2ecb757.goc",
+    "size" : 64,
+    "compressed_size" : 64,
+    "encrypted" : false
+  }, {
     "file" : "/druid/fonts/druid_text_bold.fontc",
-    "size" : 499,
-    "compressed_size" : 500,
+    "size" : 680,
+    "compressed_size" : 372,
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/arena_dragon.texturec",
     "size" : 8388657,
-    "compressed_size" : 238616,
+    "compressed_size" : 94564,
+    "encrypted" : false
+  }, {
+    "file" : "/entities/prediction/aim_dot.goc",
+    "size" : 65,
+    "compressed_size" : 68,
     "encrypted" : false
   }, {
     "file" : "/_generated_c484164be37f3c75.factoryc",
@@ -256,24 +303,29 @@
     "compressed_size" : 28,
     "encrypted" : false
   }, {
-    "file" : "/_generated_30ef351507711fc3.spritec",
-    "size" : 117,
-    "compressed_size" : 112,
-    "encrypted" : false
-  }, {
     "file" : "/_generated_3c33fa540d0b5d9e.goc",
     "size" : 72,
     "compressed_size" : 64,
     "encrypted" : false
+  }, {
+    "file" : "/main/facebook.luac",
+    "size" : 740,
+    "compressed_size" : 492,
+    "encrypted" : true
   }, {
     "file" : "/builtins/render/default.display_profilesc",
     "size" : 41,
     "compressed_size" : 44,
     "encrypted" : false
   }, {
+    "file" : "/shader_7760015618612709474.spc",
+    "size" : 2991,
+    "compressed_size" : 1668,
+    "encrypted" : false
+  }, {
     "file" : "/builtins/input/default.gamepadsc",
-    "size" : 62404,
-    "compressed_size" : 5392,
+    "size" : 3780,
+    "compressed_size" : 804,
     "encrypted" : false
   }, {
     "file" : "/_generated_87ae0c64114c17b2.spritec",
@@ -281,19 +333,39 @@
     "compressed_size" : 112,
     "encrypted" : false
   }, {
-    "file" : "/_generated_127aae4c28c6b1c0.spritec",
-    "size" : 129,
-    "compressed_size" : 120,
-    "encrypted" : false
-  }, {
-    "file" : "/_generated_6d43caea861eff97.goc",
-    "size" : 54,
-    "compressed_size" : 48,
+    "file" : "/entities/sky/background.goc",
+    "size" : 105,
+    "compressed_size" : 108,
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/units.texturec",
     "size" : 8388657,
-    "compressed_size" : 972512,
+    "compressed_size" : 279340,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_8c4e193784da55f0.collectionproxyc",
+    "size" : 49,
+    "compressed_size" : 52,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_3ac31a158ffef267.spritec",
+    "size" : 106,
+    "compressed_size" : 108,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_b98cf3982dad162a.goc",
+    "size" : 64,
+    "compressed_size" : 64,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_c88082a2031acc4e.spritec",
+    "size" : 109,
+    "compressed_size" : 104,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_a0dc52650950de31.spritec",
+    "size" : 127,
+    "compressed_size" : 116,
     "encrypted" : false
   }, {
     "file" : "/_generated_4c2d5dde695fd53b.factoryc",
@@ -316,14 +388,24 @@
     "compressed_size" : 668,
     "encrypted" : false
   }, {
-    "file" : "/rendercam/rendercam.render_scriptc",
-    "size" : 2963,
-    "compressed_size" : 1136,
+    "file" : "/entities/sky/clouds.goc",
+    "size" : 366,
+    "compressed_size" : 200,
     "encrypted" : false
+  }, {
+    "file" : "/rendercam/rendercam.render_scriptc",
+    "size" : 3768,
+    "compressed_size" : 1432,
+    "encrypted" : true
   }, {
     "file" : "/_generated_a4b6fc61b4b9b18e.spritec",
     "size" : 105,
     "compressed_size" : 108,
+    "encrypted" : false
+  }, {
+    "file" : "/assets/atlas/arena_ice.a.texturesetc",
+    "size" : 318,
+    "compressed_size" : 228,
     "encrypted" : false
   }, {
     "file" : "/_generated_90d06e48d48b4d5.factoryc",
@@ -342,8 +424,13 @@
     "encrypted" : false
   }, {
     "file" : "/entities/unit/unit.scriptc",
-    "size" : 18958,
-    "compressed_size" : 5060,
+    "size" : 25595,
+    "compressed_size" : 7116,
+    "encrypted" : true
+  }, {
+    "file" : "/_generated_573791e898fa2343.spritec",
+    "size" : 116,
+    "compressed_size" : 116,
     "encrypted" : false
   }, {
     "file" : "/_generated_c365ab9bd7d27f42.goc",
@@ -354,6 +441,11 @@
     "file" : "/entities/arena/arena_loader.scriptc",
     "size" : 1830,
     "compressed_size" : 744,
+    "encrypted" : true
+  }, {
+    "file" : "/_generated_671512be4adfc097.goc",
+    "size" : 64,
+    "compressed_size" : 64,
     "encrypted" : false
   }, {
     "file" : "/_generated_dbe81eee8e9dfd48.collectionproxyc",
@@ -369,12 +461,12 @@
     "file" : "/entities/particle/constant.scriptc",
     "size" : 461,
     "compressed_size" : 264,
-    "encrypted" : false
+    "encrypted" : true
   }, {
     "file" : "/main/utils/game_manager.scriptc",
-    "size" : 12324,
-    "compressed_size" : 3800,
-    "encrypted" : false
+    "size" : 13783,
+    "compressed_size" : 4192,
+    "encrypted" : true
   }, {
     "file" : "/_generated_3d3111ac283cc786.collectionproxyc",
     "size" : 47,
@@ -387,13 +479,18 @@
     "encrypted" : false
   }, {
     "file" : "/main/unityads.luac",
-    "size" : 11982,
-    "compressed_size" : 3056,
-    "encrypted" : false
+    "size" : 14719,
+    "compressed_size" : 4012,
+    "encrypted" : true
+  }, {
+    "file" : "/entities/sky/background.scriptc",
+    "size" : 1110,
+    "compressed_size" : 636,
+    "encrypted" : true
   }, {
     "file" : "/entities/particle/damage.particlefxc",
-    "size" : 328,
-    "compressed_size" : 256,
+    "size" : 333,
+    "compressed_size" : 264,
     "encrypted" : false
   }, {
     "file" : "/_generated_e4c972decbd1cc89.collisionobjectc",
@@ -407,23 +504,28 @@
     "encrypted" : false
   }, {
     "file" : "/builtins/materials/particlefx.materialc",
-    "size" : 108,
-    "compressed_size" : 104,
+    "size" : 141,
+    "compressed_size" : 144,
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/units.a.texturesetc",
     "size" : 2694,
-    "compressed_size" : 892,
+    "compressed_size" : 840,
     "encrypted" : false
   }, {
     "file" : "/shader_6592067761991147028.spc",
-    "size" : 6402,
-    "compressed_size" : 1872,
+    "size" : 35033,
+    "compressed_size" : 7344,
     "encrypted" : false
   }, {
     "file" : "/entities/audio/music.collectionc",
     "size" : 111,
     "compressed_size" : 112,
+    "encrypted" : false
+  }, {
+    "file" : "/entities/arena/visuals/arena_ice.collectionc",
+    "size" : 113,
+    "compressed_size" : 116,
     "encrypted" : false
   }, {
     "file" : "/druid/druid.texturec",
@@ -432,8 +534,8 @@
     "encrypted" : false
   }, {
     "file" : "/builtins/fonts/font-df.materialc",
-    "size" : 63,
-    "compressed_size" : 64,
+    "size" : 135,
+    "compressed_size" : 136,
     "encrypted" : false
   }, {
     "file" : "/entities/prediction/prediction.goc",
@@ -446,19 +548,19 @@
     "compressed_size" : 120,
     "encrypted" : false
   }, {
-    "file" : "/_generated_bdc8fb9a234c18b7.spritec",
-    "size" : 110,
-    "compressed_size" : 112,
+    "file" : "/_generated_d07d6a4cc57bced.spritec",
+    "size" : 99,
+    "compressed_size" : 100,
     "encrypted" : false
   }, {
     "file" : "/rendercam/rendercam.luac",
-    "size" : 11498,
-    "compressed_size" : 4308,
-    "encrypted" : false
+    "size" : 11639,
+    "compressed_size" : 4352,
+    "encrypted" : true
   }, {
     "file" : "/entities/unit/unit.goc",
-    "size" : 870,
-    "compressed_size" : 592,
+    "size" : 1419,
+    "compressed_size" : 816,
     "encrypted" : false
   }, {
     "file" : "/_generated_48113efba4470094.spritec",
@@ -467,8 +569,13 @@
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/gui.a.texturesetc",
-    "size" : 8814,
-    "compressed_size" : 3004,
+    "size" : 12787,
+    "compressed_size" : 4120,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_4ac563c64e55f238.spritec",
+    "size" : 116,
+    "compressed_size" : 116,
     "encrypted" : false
   }, {
     "file" : "/main/i18n.luac",
@@ -477,18 +584,33 @@
     "encrypted" : true
   }, {
     "file" : "/main/state.luac",
-    "size" : 13257,
-    "compressed_size" : 5312,
-    "encrypted" : false
+    "size" : 24625,
+    "compressed_size" : 8420,
+    "encrypted" : true
   }, {
     "file" : "/_generated_e59f11082d5e4586.goc",
     "size" : 64,
     "compressed_size" : 64,
     "encrypted" : false
   }, {
+    "file" : "/_generated_b81ff45c48ff7606.spritec",
+    "size" : 102,
+    "compressed_size" : 104,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_23387814afdb31f4.spritec",
+    "size" : 121,
+    "compressed_size" : 116,
+    "encrypted" : false
+  }, {
     "file" : "/shader_2713870051161532414.spc",
-    "size" : 2182,
-    "compressed_size" : 964,
+    "size" : 1516,
+    "compressed_size" : 820,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_eae0d5803001d37f.factoryc",
+    "size" : 34,
+    "compressed_size" : 36,
     "encrypted" : false
   }, {
     "file" : "/_generated_fa9983b90862adb3.factoryc",
@@ -501,19 +623,24 @@
     "compressed_size" : 512,
     "encrypted" : false
   }, {
+    "file" : "/entities/prediction/aim_arrow.goc",
+    "size" : 66,
+    "compressed_size" : 68,
+    "encrypted" : false
+  }, {
     "file" : "/entities/arena/visuals/arena_forest.collectionc",
     "size" : 116,
     "compressed_size" : 116,
     "encrypted" : false
   }, {
     "file" : "/_generated_804d6cc8317ce123.labelc",
-    "size" : 123,
-    "compressed_size" : 116,
+    "size" : 133,
+    "compressed_size" : 128,
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/gui.texturec",
     "size" : 16777265,
-    "compressed_size" : 2228528,
+    "compressed_size" : 366716,
     "encrypted" : false
   }, {
     "file" : "/assets/audio/bounce_heavy.soundc",
@@ -521,24 +648,14 @@
     "compressed_size" : 60,
     "encrypted" : false
   }, {
-    "file" : "/_generated_39b5e7f02c7d84a1.goc",
-    "size" : 305,
-    "compressed_size" : 196,
-    "encrypted" : false
-  }, {
     "file" : "/rendercam/camera.scriptc",
     "size" : 5674,
     "compressed_size" : 2336,
-    "encrypted" : false
+    "encrypted" : true
   }, {
     "file" : "/entities/particle/one_shot.goc",
     "size" : 163,
     "compressed_size" : 108,
-    "encrypted" : false
-  }, {
-    "file" : "/_generated_41835562e1daa08.spritec",
-    "size" : 139,
-    "compressed_size" : 140,
     "encrypted" : false
   }, {
     "file" : "/druid/druid.a.texturesetc",
@@ -554,6 +671,11 @@
     "file" : "/assets/atlas/arena_forest.a.texturesetc",
     "size" : 326,
     "compressed_size" : 232,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_67c39124407fb114.spritec",
+    "size" : 101,
+    "compressed_size" : 104,
     "encrypted" : false
   }, {
     "file" : "/entities/particle/constant.goc",
@@ -572,28 +694,43 @@
     "encrypted" : false
   }, {
     "file" : "/main/sound_manager.scriptc",
-    "size" : 2521,
-    "compressed_size" : 856,
-    "encrypted" : false
+    "size" : 2551,
+    "compressed_size" : 872,
+    "encrypted" : true
+  }, {
+    "file" : "/main/gameanalytics.luac",
+    "size" : 4629,
+    "compressed_size" : 1516,
+    "encrypted" : true
   }, {
     "file" : "/main/sound.luac",
-    "size" : 3177,
-    "compressed_size" : 1184,
-    "encrypted" : false
+    "size" : 3259,
+    "compressed_size" : 1208,
+    "encrypted" : true
   }, {
     "file" : "/_generated_fde8de8bd339d70b.goc",
     "size" : 57,
     "compressed_size" : 60,
     "encrypted" : false
   }, {
-    "file" : "/_generated_855780319b8b75ed.spritec",
-    "size" : 127,
-    "compressed_size" : 116,
+    "file" : "/_generated_e823277e89d273ac.spritec",
+    "size" : 129,
+    "compressed_size" : 120,
     "encrypted" : false
   }, {
+    "file" : "/entities/sky/clouds.scriptc",
+    "size" : 596,
+    "compressed_size" : 400,
+    "encrypted" : true
+  }, {
     "file" : "/assets/audio/bounce_heavy.oggc",
-    "size" : 4098,
-    "compressed_size" : 3808,
+    "size" : 4050,
+    "compressed_size" : 3756,
+    "encrypted" : false
+  }, {
+    "file" : "/assets/atlas/sky.texturec",
+    "size" : 16777265,
+    "compressed_size" : 562396,
     "encrypted" : false
   }, {
     "file" : "/_generated_40830065c3a2df50.goc",
@@ -602,28 +739,38 @@
     "encrypted" : false
   }, {
     "file" : "/assets/audio/hit_2.oggc",
-    "size" : 4217,
-    "compressed_size" : 3928,
+    "size" : 4169,
+    "compressed_size" : 3876,
     "encrypted" : false
   }, {
     "file" : "/assets/atlas/arena_1.texturec",
     "size" : 8388657,
-    "compressed_size" : 696200,
+    "compressed_size" : 149132,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_1b027677ace05b1.spritec",
+    "size" : 101,
+    "compressed_size" : 104,
     "encrypted" : false
   }, {
     "file" : "/assets/audio/menu_music.oggc",
-    "size" : 128706,
-    "compressed_size" : 128708,
+    "size" : 128658,
+    "compressed_size" : 128660,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_aa4012cd0138a87f.goc",
+    "size" : 118,
+    "compressed_size" : 108,
     "encrypted" : false
   }, {
     "file" : "/main/chest_loot.luac",
     "size" : 3403,
     "compressed_size" : 1588,
-    "encrypted" : false
+    "encrypted" : true
   }, {
     "file" : "/main/game.guic",
-    "size" : 19043,
-    "compressed_size" : 6264,
+    "size" : 20776,
+    "compressed_size" : 6944,
     "encrypted" : false
   }, {
     "file" : "/_generated_a2875a9ad401908b.spritec",
@@ -631,14 +778,14 @@
     "compressed_size" : 112,
     "encrypted" : false
   }, {
-    "file" : "/_generated_6394e434844ca281.goc",
-    "size" : 59,
-    "compressed_size" : 60,
-    "encrypted" : false
-  }, {
     "file" : "/entities/particle/heal.particlefxc",
     "size" : 1096,
     "compressed_size" : 576,
+    "encrypted" : false
+  }, {
+    "file" : "/_generated_8ba5cb5309a61e5.spritec",
+    "size" : 97,
+    "compressed_size" : 100,
     "encrypted" : false
   }, {
     "file" : "/_generated_1594f43fd0e2259e.collisionobjectc",
@@ -654,7 +801,7 @@
     "file" : "/entities/particle/explosion.scriptc",
     "size" : 498,
     "compressed_size" : 328,
-    "encrypted" : false
+    "encrypted" : true
   }, {
     "file" : "/builtins/materials/gui.materialc",
     "size" : 66,

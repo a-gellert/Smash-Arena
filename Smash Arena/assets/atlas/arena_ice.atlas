@@ -1,0 +1,4 @@
+images {
+  image: "/assets/sprites/arena_ice.png"
+}
+extrude_borders: 2

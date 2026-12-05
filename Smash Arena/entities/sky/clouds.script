@@ -1,0 +1,28 @@
+-- Плавно перемещаем облака по небу за парящей ареной (эффект 16:9).
+local CLOUDS = {
+	{ id = "#cloud_1", speed = 11 },
+	{ id = "#cloud_2", speed = 8 },
+	{ id = "#cloud_3", speed = 13 },
+	{ id = "#cloud_4", speed = 9.5 },
+}
+
+local WRAP_X = 320
+
+function init(self)
+	self.positions = {}
+	for i, c in ipairs(CLOUDS) do
+		self.positions[i] = go.get_position(c.id)
+		pcall(go.set, c.id, "tint", vmath.vector4(1, 1, 1, 0.6))
+	end
+end
+
+function update(self, dt)
+	for i, c in ipairs(CLOUDS) do
+		local p = self.positions[i]
+		p.x = p.x + c.speed * dt
+		if p.x > WRAP_X then
+			p.x = -WRAP_X
+		end
+		go.set_position(p, c.id)
+	end
+end

@@ -1,113 +1,184 @@
 -- main/utils/input_manager.script
 local sdk = require "main.sdk"
+local unit_manager = require "main.unit_manager"
 
--- init
+local MAX_DOTS = 32
+local DOT_SPACING = 17
+
+local function hide_aim(self)
+	if self.dots then
+		for i = 1, #self.dots do
+			msg.post(self.dots[i], "disable")
+		end
+	end
+	msg.post(self.ghost_id, "disable")
+	msg.post(self.arrow_id, "disable")
+	msg.post(self.line_id, "disable")
+	msg.post(self.line_left_id, "disable")
+	msg.post(self.line_right_id, "disable")
+end
+
 function init(self)
 	msg.post(".", "acquire_input_focus")
 
-	self.line_id   = msg.url(nil, "/prediction_line",  nil)
-	self.ghost_id  = msg.url(nil, "/prediction_ghost", nil)
-
-	-- Два боковых луча — отдельные объекты линий, полупрозрачные
+	self.line_id       = msg.url(nil, "/prediction_line",       nil)
+	self.ghost_id      = msg.url(nil, "/prediction_ghost",      nil)
+	self.arrow_id      = msg.url(nil, "/aim_arrow",             nil)
 	self.line_left_id  = msg.url(nil, "/prediction_line_left",  nil)
 	self.line_right_id = msg.url(nil, "/prediction_line_right", nil)
 
-	msg.post(self.line_id,       "disable")
-	msg.post(self.ghost_id,      "disable")
-	msg.post(self.line_left_id,  "disable")
-	msg.post(self.line_right_id, "disable")
+	self.dots = {}
+	for i = 1, MAX_DOTS do
+		local id = factory.create("#aim_dot_factory", vmath.vector3(0, 0, 0.42))
+		msg.post(id, "disable")
+		self.dots[i] = id
+	end
 
-	self.LINE_SPRITE_W  = 1
-	self.LINE_SPRITE_H  = 1
-	self.LINE_THICKNESS = 4
-	self.BALL_RADIUS    = 32
-	
+	hide_aim(self)
 
+	self.BALL_RADIUS = 32
 	self.target_id   = nil
 	self.is_active   = false
 	self.is_dragging = false
 	self.start_pos   = vmath.vector3()
 end
--- Позиционирует объект-линию между двумя мировыми точками
-local function place_line(line_id, from, to, thickness, alpha, sw, sh)
-	local diff = to - from
-	local dist = vmath.length(diff)
-	if dist < 1 then msg.post(line_id, "disable") return end
 
-	local angle = math.atan2(diff.y, diff.x)
-	local mid   = from + diff * 0.5
-
-	go.set_position(mid, line_id)
-	go.set_rotation(vmath.quat_rotation_z(angle), line_id)
-	go.set_scale(vmath.vector3(dist / sw, thickness / sh, 1), line_id)
-	-- Прозрачность через tint (alpha в четвёртом канале)
-	go.set(msg.url(line_id.socket, line_id.path, "line"), "tint",
-	vmath.vector4(1, 1, 1, alpha))
-	msg.post(line_id, "enable")
+function final(self)
+	if self.dots then
+		for i = 1, #self.dots do
+			if go.exists(self.dots[i]) then
+				pcall(go.delete, self.dots[i])
+			end
+		end
+		self.dots = {}
+	end
 end
 
-local function update_prediction(self, from, dir)
-	local groups   = { hash("wall"), hash("unit") }
-	local max_dist = 1500
-	local r        = self.BALL_RADIUS - 2 -- Радиус для расчёта (без зазоров)
-	local th       = self.LINE_THICKNESS
-	local sw, sh   = self.LINE_SPRITE_W, self.LINE_SPRITE_H
-
-	-- Перпендикуляр для боковых лучей
+-- Бросаем 3 параллельных луча (центр и края сферы), чтобы точно определить столкновение шара.
+local function cast_sphere_bundle(from, dir, max_dist, radius)
+	local groups = { hash("wall"), hash("unit") }
 	local perp = vmath.vector3(-dir.y, dir.x, 0)
-
-	local ray_origins = {
-		{ pos = from,            id = self.line_id,       alpha = 0.4 },
-		{ pos = from + perp * r, id = self.line_left_id,  alpha = 0.15 },
-		{ pos = from - perp * r, id = self.line_right_id, alpha = 0.15 },
+	local origins = {
+		from,
+		from + perp * radius,
+		from - perp * radius,
 	}
 
-	-- Скрываем всё перед расчётом
-	msg.post(self.ghost_id, "disable")
-	for _, ray in ipairs(ray_origins) do msg.post(ray.id, "disable") end
+	local best_dist = max_dist
+	local best_hit = nil
+	local best_origin_offset = vmath.vector3()
 
-	local final_dist = max_dist
-	local hit_result = nil
-	local hitting_ray_index = 1
-
-	-- 1. Находим САМОЕ БЛИЗКОЕ столкновение среди всех лучей
-	for i, ray in ipairs(ray_origins) do
-		local res = physics.raycast(ray.pos + dir * 2, ray.pos + dir * max_dist, groups)
+	for _, orig in ipairs(origins) do
+		local start_p = orig + dir * 2
+		local end_p = orig + dir * max_dist
+		local res = physics.raycast(start_p, end_p, groups)
 		if res then
-			local d = vmath.length(res.position - ray.pos)
-			if d < final_dist then
-				final_dist = d
-				hit_result = res
-				hitting_ray_index = i
+			local d = vmath.length(res.position - orig)
+			if d < best_dist then
+				best_dist = d
+				best_hit = res
+				best_origin_offset = orig - from
 			end
 		end
 	end
 
-	-- 2. Рисуем все линии под одну длину (чтобы пучок был ровным)
-	for i, ray in ipairs(ray_origins) do
-		local line_end = ray.pos + dir * final_dist
-		-- Если твоя place_line работает корректно, вызываем её
-		place_line(ray.id, ray.pos, line_end, th, ray.alpha, sw, sh)
-		msg.post(ray.id, "enable")
+	return best_dist, best_hit, best_origin_offset
+end
+
+local function update_prediction(self, from, dir)
+	hide_aim(self)
+
+	local r = self.BALL_RADIUS - 3
+	local max_dist1 = 900
+	local d1, hit1, off1 = cast_sphere_bundle(from, dir, max_dist1, r)
+
+	-- Центр шара в точке первого контакта
+	local end1 = from + dir * math.max(0, d1 - 2)
+	if hit1 then
+		local center_hit = hit1.position - off1
+		-- Если ударили боковым лучом под углом, не улетаем дальше end1
+		local proj = vmath.dot(center_hit - from, dir)
+		if proj > 4 and proj < d1 then
+			end1 = from + dir * proj
+		end
 	end
 
-	-- 3. Ставим Госта (Фантома)
-	if hit_result then
-		-- Вычисляем позицию центра шара в момент удара.
-		-- Если ударился центральный луч (index 1) - всё просто.
-		-- Если боковой - нужно сместить hit_pos обратно к центру.
-		local offset = ray_origins[hitting_ray_index].pos - from
-		local ghost_pos = hit_result.position - offset + hit_result.normal * 1 -- минимальный отступ от стены
-		
-		-- Если это стена, смещаем на радиус, чтобы круг не "тонул"
-		if hit_result.group == hash("wall") or hit_result.group == hash("unit") then
-			ghost_pos = hit_result.position - offset
-		end
+	local segs = {
+		{ a = from, b = end1, dir = dir }
+	}
 
-		ghost_pos.z = from.z + 0.1 -- чуть выше юнита
+	local final_dir = dir
+	local final_end = end1
+	local ghost_pos = nil
+
+	if hit1 and hit1.group == hash("unit") then
+		ghost_pos = end1
+	elseif hit1 and hit1.group == hash("wall") then
+		-- Минимум 1 честный рикошет от борта арены!
+		local n = vmath.normalize(vmath.vector3(hit1.normal.x, hit1.normal.y, 0))
+		local dot_dn = vmath.dot(dir, n)
+		if dot_dn < 0 then
+			local ref_dir = vmath.normalize(dir - 2 * dot_dn * n)
+			local bounce_start = end1 + n * 2
+			local max_dist2 = 340
+			local d2, hit2, _ = cast_sphere_bundle(bounce_start, ref_dir, max_dist2, r)
+			local seg2_len = math.min(max_dist2, math.max(24, d2 - 2))
+			local end2 = bounce_start + ref_dir * seg2_len
+			table.insert(segs, { a = bounce_start, b = end2, dir = ref_dir })
+			final_dir = ref_dir
+			final_end = end2
+			if hit2 and hit2.group == hash("unit") then
+				ghost_pos = end2
+			end
+		end
+	end
+
+	-- Раскладываем золотые точки вдоль всех сегментов траектории
+	local dot_idx = 1
+	local total_len = 0
+	for _, s in ipairs(segs) do
+		total_len = total_len + vmath.length(s.b - s.a)
+	end
+
+	local traveled = 0
+	for _, s in ipairs(segs) do
+		local diff = s.b - s.a
+		local len = vmath.length(diff)
+		if len >= DOT_SPACING then
+			local step = DOT_SPACING
+			local dist = step
+			while dist < len - 10 and dot_idx <= MAX_DOTS do
+				local pt = s.a + s.dir * dist
+				pt.z = 0.42
+				local dot_id = self.dots[dot_idx]
+				go.set_position(pt, dot_id)
+				local t = (traveled + dist) / math.max(1, total_len)
+				local alpha = 0.95 - t * 0.35
+				local sc = 0.34 - t * 0.06
+				go.set_scale(vmath.vector3(sc, sc, 1), dot_id)
+				pcall(go.set, msg.url(nil, dot_id, "sprite"), "tint", vmath.vector4(1, 1, 1, alpha))
+				msg.post(dot_id, "enable")
+				dot_idx = dot_idx + 1
+				dist = dist + step
+			end
+		end
+		traveled = traveled + len
+	end
+
+	-- Наконечник золотой стрелки в конце траектории
+	local arrow_pos = vmath.vector3(final_end.x, final_end.y, 0.45)
+	go.set_position(arrow_pos, self.arrow_id)
+	go.set_rotation(vmath.quat_rotation_z(math.atan2(final_dir.y, final_dir.x)), self.arrow_id)
+	msg.post(self.arrow_id, "enable")
+
+	-- Маркер-кольцо на первой цели
+	if ghost_pos then
+		ghost_pos.z = from.z + 0.12
 		go.set_position(ghost_pos, self.ghost_id)
 		msg.post(self.ghost_id, "enable")
 	end
+
+	unit_manager.aim_target_pos = from + dir * 240
 end
 
 function on_input(self, action_id, action)
@@ -121,17 +192,18 @@ function on_input(self, action_id, action)
 
 		elseif action.released and self.is_dragging then
 			self.is_dragging = false
-			msg.post(self.line_id,       "disable")
-			msg.post(self.ghost_id,      "disable")
-			msg.post(self.line_left_id,  "disable")
-			msg.post(self.line_right_id, "disable")
+			hide_aim(self)
+			unit_manager.aim_target_pos = nil
+
+			if go.exists(self.target_id) then
+				msg.post(self.target_id, "set_pull_stretch", { active = false })
+			end
 
 			local drag = self.start_pos - vmath.vector3(action.x, action.y, 0)
-			if vmath.length(drag) > 10 then
+			if vmath.length(drag) > 10 and go.exists(self.target_id) then
 				msg.post(self.target_id, "apply_impulse", {
 					vector = vmath.normalize(drag)
 				})
-				
 				msg.post("/gui#game", "unit_launched")
 				self.is_active = false
 			end
@@ -140,14 +212,21 @@ function on_input(self, action_id, action)
 			local cur              = vmath.vector3(action.x, action.y, 0)
 			local target_world_pos = go.get_world_position(self.target_id)
 			local drag             = self.start_pos - cur
+			local drag_len         = vmath.length(drag)
 
-			if vmath.length(drag) > 5 then
-				update_prediction(self, target_world_pos, vmath.normalize(drag))
+			if drag_len > 6 then
+				local dir = vmath.normalize(drag)
+				update_prediction(self, target_world_pos, dir)
+				local strength = math.min(1.0, drag_len / 130.0)
+				msg.post(self.target_id, "set_pull_stretch", {
+					active = true,
+					dir = dir,
+					strength = strength,
+				})
 			else
-				msg.post(self.line_id,       "disable")
-				msg.post(self.ghost_id,      "disable")
-				msg.post(self.line_left_id,  "disable")
-				msg.post(self.line_right_id, "disable")
+				hide_aim(self)
+				unit_manager.aim_target_pos = nil
+				msg.post(self.target_id, "set_pull_stretch", { active = false })
 			end
 		end
 	end
@@ -157,17 +236,15 @@ function on_message(self, message_id, message, sender)
 	if message_id == hash("set_target") then
 		self.target_id = message.id
 		self.is_active = (self.target_id ~= nil)
-	end
-	if message_id == hash("draw_prediction") then
-		-- Бот просит отрисовать линию. 
-		-- message.from - откуда, message.dir - куда
+		if not self.is_active then
+			self.is_dragging = false
+			hide_aim(self)
+			unit_manager.aim_target_pos = nil
+		end
+	elseif message_id == hash("draw_prediction") then
 		update_prediction(self, message.from, message.dir)
-
 	elseif message_id == hash("clear_prediction") then
-		-- Бот закончил и просит убрать линии
-		msg.post(self.line_id, "disable")
-		msg.post(self.ghost_id, "disable")
-		msg.post(self.line_left_id, "disable")
-		msg.post(self.line_right_id, "disable")
+		hide_aim(self)
+		unit_manager.aim_target_pos = nil
 	end
 end

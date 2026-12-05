@@ -36,7 +36,7 @@ function on_message(self, message_id, message, sender)
 
 	elseif message_id == hash("play_sound") then
 		if message.id then
-			pcall(sound.play, message.id, { gain = message.gain or 1.0 })
+			pcall(sound.play, message.id, { gain = message.gain or 1.0, speed = message.speed or 1.0 })
 		end
 
 	elseif message_id == hash("play_music") then

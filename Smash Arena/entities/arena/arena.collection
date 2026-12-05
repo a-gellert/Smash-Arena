@@ -169,6 +169,13 @@ embedded_instances {
   "exclude: false\\n"
   "\"\n"
   "}\n"
+  "embedded_components {\n"
+  "  id: \"proxy_5\"\n"
+  "  type: \"collectionproxy\"\n"
+  "  data: \"collection: \\\"/entities/arena/visuals/arena_ice.collection\\\"\\n"
+  "exclude: false\\n"
+  "\"\n"
+  "}\n"
   ""
 }
 embedded_instances {

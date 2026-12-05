@@ -1,7 +1,19 @@
 name: "main"
 instances {
+  id: "sky_background"
+  prototype: "/entities/sky/background.go"
+}
+instances {
   id: "prediction_ghost"
   prototype: "/entities/prediction/prediction.go"
+}
+instances {
+  id: "aim_arrow"
+  prototype: "/entities/prediction/aim_arrow.go"
+}
+instances {
+  id: "sky_clouds"
+  prototype: "/entities/sky/clouds.go"
 }
 instances {
   id: "camera"
@@ -10,7 +22,7 @@ instances {
     id: "script"
     properties {
       id: "fixedAspectRatio"
-      value: "true"
+      value: "false"
       type: PROPERTY_TYPE_BOOLEAN
     }
     properties {
@@ -27,6 +39,16 @@ instances {
       id: "viewArea"
       value: "390.0, 780.0, 0.0"
       type: PROPERTY_TYPE_VECTOR3
+    }
+    properties {
+      id: "expandView"
+      value: "true"
+      type: PROPERTY_TYPE_BOOLEAN
+    }
+    properties {
+      id: "fixedArea"
+      value: "false"
+      type: PROPERTY_TYPE_BOOLEAN
     }
     properties {
       id: "fixedHeight"
@@ -51,6 +73,12 @@ embedded_instances {
   data: "components {\n"
   "  id: \"input_manager\"\n"
   "  component: \"/main/utils/input_manager.script\"\n"
+  "}\n"
+  "embedded_components {\n"
+  "  id: \"aim_dot_factory\"\n"
+  "  type: \"factory\"\n"
+  "  data: \"prototype: \\\"/entities/prediction/aim_dot.go\\\"\\n"
+  "\"\n"
   "}\n"
   ""
 }

@@ -37,40 +37,29 @@ embedded_components {
   ""
 }
 embedded_components {
-  id: "hp_back"
+  id: "damage_factory"
+  type: "factory"
+  data: "prototype: \"/entities/damage_text/damage_text.go\"\n"
+  ""
+}
+embedded_components {
+  id: "shadow"
   type: "sprite"
-  data: "default_animation: \"hp_bar_back\"\n"
+  data: "default_animation: \"contact_shadow\"\n"
   "material: \"/builtins/materials/sprite.material\"\n"
-  "slice9 {\n"
-  "  x: 8.0\n"
-  "  y: 8.0\n"
-  "  z: 8.0\n"
-  "  w: 8.0\n"
-  "}\n"
-  "size {\n"
-  "  x: 64.0\n"
-  "  y: 21.0\n"
-  "}\n"
-  "size_mode: SIZE_MODE_MANUAL\n"
   "textures {\n"
   "  sampler: \"texture_sampler\"\n"
   "  texture: \"/assets/atlas/gui.atlas\"\n"
   "}\n"
   ""
   position {
-    x: -29.0
-    y: 44.0
-    z: 0.98
+    y: -5.0
+    z: 0.02
   }
   scale {
-    y: 0.5
+    x: 0.56
+    y: 0.52
   }
-}
-embedded_components {
-  id: "damage_factory"
-  type: "factory"
-  data: "prototype: \"/entities/damage_text/damage_text.go\"\n"
-  ""
 }
 embedded_components {
   id: "platform"
@@ -83,7 +72,7 @@ embedded_components {
   "}\n"
   ""
   position {
-    z: 0.25
+    z: 0.18
   }
   scale {
     x: 0.5
@@ -91,27 +80,41 @@ embedded_components {
   }
 }
 embedded_components {
-  id: "hp_fill"
+  id: "hp_arc"
   type: "sprite"
-  data: "default_animation: \"hp_bar\"\n"
-  "material: \"/builtins/materials/sprite.material\"\n"
+  data: "default_animation: \"pixel\"\n"
+  "material: \"/assets/materials/hp_arc.material\"\n"
   "size {\n"
-  "  x: 4.0\n"
-  "  y: 4.0\n"
+  "  x: 92.0\n"
+  "  y: 92.0\n"
   "}\n"
+  "size_mode: SIZE_MODE_MANUAL\n"
   "textures {\n"
   "  sampler: \"texture_sampler\"\n"
   "  texture: \"/assets/atlas/gui.atlas\"\n"
   "}\n"
   ""
   position {
-    x: -30.0
-    y: 44.0
-    z: 0.99
+    z: 0.95
   }
-  scale {
-    x: 7.5
-    y: 1.05
+}
+embedded_components {
+  id: "level_aura"
+  type: "sprite"
+  data: "default_animation: \"level_aura\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "size {\n"
+  "  x: 84.0\n"
+  "  y: 84.0\n"
+  "}\n"
+  "size_mode: SIZE_MODE_MANUAL\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    z: 0.05
   }
 }
 embedded_components {
@@ -128,8 +131,128 @@ embedded_components {
     z: 0.23
   }
   scale {
-    x: 0.2
-    y: 0.2
+    x: 0.185
+    y: 0.185
+  }
+}
+embedded_components {
+  id: "eye_l_bg"
+  type: "sprite"
+  data: "default_animation: \"eye_sclera\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    x: -4.0
+    y: 1.0
+    z: 0.25
+  }
+  scale {
+    x: 0.058
+    y: 0.062
+  }
+}
+embedded_components {
+  id: "eye_r_bg"
+  type: "sprite"
+  data: "default_animation: \"eye_sclera\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    x: 4.0
+    y: 1.0
+    z: 0.25
+  }
+  scale {
+    x: 0.058
+    y: 0.062
+  }
+}
+embedded_components {
+  id: "eye_l_pupil"
+  type: "sprite"
+  data: "default_animation: \"eye_pupil\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    x: -4.0
+    y: 1.0
+    z: 0.26
+  }
+  scale {
+    x: 0.072
+    y: 0.072
+  }
+}
+embedded_components {
+  id: "eye_r_pupil"
+  type: "sprite"
+  data: "default_animation: \"eye_pupil\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    x: 4.0
+    y: 1.0
+    z: 0.26
+  }
+  scale {
+    x: 0.072
+    y: 0.072
+  }
+}
+embedded_components {
+  id: "eye_l_hit"
+  type: "sprite"
+  data: "default_animation: \"eye_hit_x\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    x: -4.0
+    y: 1.0
+    z: 0.27
+  }
+  scale {
+    x: 0.078
+    y: 0.078
+  }
+}
+embedded_components {
+  id: "eye_r_hit"
+  type: "sprite"
+  data: "default_animation: \"eye_hit_x\"\n"
+  "material: \"/builtins/materials/sprite.material\"\n"
+  "textures {\n"
+  "  sampler: \"texture_sampler\"\n"
+  "  texture: \"/assets/atlas/gui.atlas\"\n"
+  "}\n"
+  ""
+  position {
+    x: 4.0
+    y: 1.0
+    z: 0.27
+  }
+  scale {
+    x: 0.078
+    y: 0.078
   }
 }
 embedded_components {
@@ -143,11 +266,11 @@ embedded_components {
   "}\n"
   ""
   position {
-    z: 0.2
+    z: 0.1
   }
   scale {
-    x: 0.6
-    y: 0.6
+    x: 0.62
+    y: 0.62
   }
 }
 embedded_components {
@@ -160,6 +283,9 @@ embedded_components {
   "  texture: \"/druid/druid.atlas\"\n"
   "}\n"
   ""
+  position {
+    z: 0.9
+  }
 }
 embedded_components {
   id: "effect_one_shot_factory"

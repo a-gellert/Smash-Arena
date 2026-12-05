@@ -1,0 +1,32 @@
+name: "arena_ice_visual"
+scale_along_z: 0
+embedded_instances {
+  id: "arena_bg"
+  data: "embedded_components {\n"
+  "  id: \"sprite\"\n"
+  "  type: \"sprite\"\n"
+  "  data: \"default_animation: \\\"arena_ice\\\"\\n"
+  "material: \\\"/builtins/materials/sprite.material\\\"\\n"
+  "size {\\n"
+  "  x: 480.0\\n"
+  "  y: 780.0\\n"
+  "}\\n"
+  "size_mode: SIZE_MODE_MANUAL\\n"
+  "textures {\\n"
+  "  sampler: \\\"texture_sampler\\\"\\n"
+  "  texture: \\\"/assets/atlas/arena_ice.atlas\\\"\\n"
+  "}\\n"
+  "\"\n"
+  "  position {\n"
+  "    y: 7.0\n"
+  "    z: -0.8\n"
+  "  }\n"
+  "}\n"
+  ""
+  position {
+    y: 10.0
+  }
+  scale3 {
+    y: 1.1
+  }
+}

@@ -92,6 +92,9 @@ images {
   image: "/assets/sprites/preview_arena_4.png"
 }
 images {
+  image: "/assets/sprites/preview_arena_5.png"
+}
+images {
   image: "/assets/sprites/wheel_disk.png"
 }
 images {
@@ -99,5 +102,47 @@ images {
 }
 images {
   image: "/assets/sprites/wheel_icon.png"
+}
+images {
+  image: "/assets/sprites/chip_ring.png"
+}
+images {
+  image: "/assets/sprites/hud_bar.png"
+}
+images {
+  image: "/assets/sprites/pause_btn.png"
+}
+images {
+  image: "/assets/sprites/level_aura.png"
+}
+images {
+  image: "/assets/sprites/aim_ghost.png"
+}
+images {
+  image: "/assets/sprites/contact_shadow.png"
+}
+images {
+  image: "/assets/sprites/eye_sclera.png"
+}
+images {
+  image: "/assets/sprites/eye_pupil.png"
+}
+images {
+  image: "/assets/sprites/eye_hit_x.png"
+}
+images {
+  image: "/assets/sprites/aim_dot.png"
+}
+images {
+  image: "/assets/sprites/aim_arrow.png"
+}
+images {
+  image: "/assets/sprites/spark.png"
+}
+images {
+  image: "/assets/sprites/cloud.png"
+}
+images {
+  image: "/assets/sprites/hud_active_bg.png"
 }
 extrude_borders: 2

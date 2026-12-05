@@ -11,12 +11,70 @@ go.property("damage", 20)
 go.property("hero_id", 1)
 go.property("level", 1)
 
--- Кэшируем URL гейм-менеджера, чтобы не искать его каждый раз
 local GAME_MANAGER = "main:/game_manager"
+
+local BASE_PLATFORM_SCALE = 0.5
+local BASE_SPRITE_SCALE = 0.185
+local BASE_EYE_BG_X = 0.058
+local BASE_EYE_BG_Y = 0.062
+local BASE_PUPIL_SCALE = 0.072
+
+-- Точные локальные координаты глаз для новых 2D-портретов (масштаб 0.185 от 256px).
+local EYE_CONFIG = {
+	paladin   = { dx = 5.13, dy =  2.81, has_pupil = true  },
+	berserker = { dx = 5.58, dy =  3.89, has_pupil = true  },
+	tank      = { dx = 4.62, dy =  2.40, has_pupil = false },
+	reaper    = { dx = 4.40, dy =  2.60, has_pupil = false },
+	ice_mage  = { dx = 4.10, dy =  2.40, has_pupil = false },
+	bomber    = { dx = 6.16, dy =  1.59, has_pupil = true  },
+	monk      = { dx = 4.70, dy =  6.41, has_pupil = true  },
+	vampire   = { dx = 5.22, dy =  3.61, has_pupil = true  },
+	golem     = { dx = 4.80, dy =  2.40, has_pupil = false },
+	wraith    = { dx = 4.10, dy =  2.20, has_pupil = false },
+}
+
+local function set_eyes_visible(self, show_normal, show_hit)
+	local normal = show_normal and self.has_pupil
+	-- Белки уже нарисованы в самом векторном портрете с нужной формой; двигаем только зрачки.
+	pcall(msg.post, "#eye_l_bg", "disable")
+	pcall(msg.post, "#eye_r_bg", "disable")
+	pcall(msg.post, "#eye_l_pupil", normal and "enable" or "disable")
+	pcall(msg.post, "#eye_r_pupil", normal and "enable" or "disable")
+	pcall(msg.post, "#eye_l_hit", show_hit and "enable" or "disable")
+	pcall(msg.post, "#eye_r_hit", show_hit and "enable" or "disable")
+end
+
+local function apply_visual_scale(self, sx, sy)
+	go.set("#platform", "scale", vmath.vector3(BASE_PLATFORM_SCALE * sx, BASE_PLATFORM_SCALE * sy, 1))
+	go.set("#sprite", "scale", vmath.vector3(BASE_SPRITE_SCALE * sx, BASE_SPRITE_SCALE * sy, 1))
+	if self.eye_cfg then
+		local dx = self.eye_cfg.dx * sx
+		local dy = self.eye_cfg.dy * sy
+		go.set("#eye_l_bg", "position", vmath.vector3(-dx, dy, 0.25))
+		go.set("#eye_r_bg", "position", vmath.vector3(dx, dy, 0.25))
+		go.set("#eye_l_hit", "position", vmath.vector3(-dx, dy, 0.27))
+		go.set("#eye_r_hit", "position", vmath.vector3(dx, dy, 0.27))
+		go.set("#eye_l_bg", "scale", vmath.vector3(BASE_EYE_BG_X * sx, BASE_EYE_BG_Y * sy, 1))
+		go.set("#eye_r_bg", "scale", vmath.vector3(BASE_EYE_BG_X * sx, BASE_EYE_BG_Y * sy, 1))
+	end
+end
+
+local function trigger_squash(self, nx, ny, strength)
+	local ax = math.abs(nx or 0)
+	local ay = math.abs(ny or 1)
+	local s = strength or 0.18
+	-- Сжатие вдоль нормали удара и растяжение перпендикулярно ей.
+	local sx = 1.0 + s * (ay - ax)
+	local sy = 1.0 + s * (ax - ay)
+	self.squash_x = sx
+	self.squash_y = sy
+	self.squash_timer = 0.18
+	apply_visual_scale(self, sx, sy)
+end
 
 function init(self)
 	local base_data = data.heroes[self.hero_id]
-	
+
 	local stats = data.get_stats(self.hero_id, self.level)
 	self.name = base_data.name_key
 	self.max_hp = stats.hp
@@ -26,9 +84,8 @@ function init(self)
 	self.ability_method = base_data.ability_method
 	self.speed_multiplier = stats.speed
 	self.is_dead = false
-	print(self.name .. self.level)
 	self.is_moving = false
-	self.damage_dealt = false
+	self.hit_targets = {}
 	self.stop_timer = 0
 	self.is_frozen = false
 	self.is_enraged = false
@@ -37,31 +94,57 @@ function init(self)
 	self.constant_effect_id = nil
 	self.effect_id = nil
 	self.constant_trail_id = nil
-	
-	-- Визуал HP
---	go.set("#hp_fill", "tint", vmath.vector4(1, 0.15, 0.15, 1))
-	
+
+	-- Прячем белый круг эффекта до первого использования.
+	go.set("#effect", "scale", vmath.vector3(0, 0, 1))
+
+	self.squash_x = 1.0
+	self.squash_y = 1.0
+	self.squash_timer = 0
+	self.is_pulling = false
+	self.hit_eye_timer = 0
+	self.pupil_ox = 0
+	self.pupil_oy = 0
+	self.arc_check_timer = 0
+	self.hp_color = (self.team_type == 1)
+		and vmath.vector4(0.216, 0.839, 0.357, 1.0) -- #37D65B
+		or vmath.vector4(1.0, 0.278, 0.341, 1.0)    -- #FF4757
+
 	go.cancel_animations("#outline", "tint")
-	-- Уводим альфу в 0
 	go.set("#outline", "tint.w", 0)
-	
-	-- 1. Регистрация в данных (Lua-модуль)
-	unit_manager.register_unit(go.get_id(), 
-	self.team_type, 
-	self.hero_id, 
-	self.level or 1, 
-	self.current_hp)
+
+	unit_manager.register_unit(go.get_id(),
+		self.team_type,
+		self.hero_id,
+		self.level or 1,
+		self.current_hp)
 	sprite.play_flipbook("#sprite", self.name)
-	-- 2. Цвета команд
+
 	if self.team_type == 1 then
-	--	go.set("#platform", "tint", vmath.vector4(0.34, 0.35, 0.933, 1)) -- Синие (игрок)
 		sprite.play_flipbook("#platform", "blue_platform")
 	else
-		--go.set("#platform", "tint", vmath.vector4(0.933, 0.35, 0.42, 1)) -- Красные (враг)
 		sprite.play_flipbook("#platform", "red_platform")
 	end
 	self.color = go.get("#platform", "tint")
-	--label.set_text("#name", data.get_name(self.hero_id, "en"))
+
+	-- Настройка живых глаз под конкретного героя.
+	self.eye_cfg = EYE_CONFIG[self.name] or { dx = 4.0, dy = 1.0, has_pupil = false }
+	self.has_pupil = self.eye_cfg.has_pupil
+	apply_visual_scale(self, 1.0, 1.0)
+	go.set("#eye_l_pupil", "position", vmath.vector3(-self.eye_cfg.dx, self.eye_cfg.dy, 0.26))
+	go.set("#eye_r_pupil", "position", vmath.vector3(self.eye_cfg.dx, self.eye_cfg.dy, 0.26))
+	set_eyes_visible(self, true, false)
+
+	-- Дуга HP строго над ободом фишки.
+	pcall(go.set, "#hp_arc", "tint", self.hp_color)
+	pcall(go.set, "#hp_arc", "hp", vmath.vector4(1, 0, 0, 0))
+
+	-- Уровень читается через мягкую ауру.
+	local level = self.level or 1
+	local aura_alpha = math.min(0.14 + level * 0.035, 0.55)
+	local aura_scale = 0.72 + math.min(level, 13) * 0.014
+	pcall(go.set, "#level_aura", "tint", vmath.vector4(0.96, 0.72, 0.18, aura_alpha))
+	pcall(go.set, "#level_aura", "scale", vmath.vector3(aura_scale, aura_scale, 1))
 end
 
 function final(self)
@@ -87,41 +170,38 @@ function final(self)
 	end
 end
 
-
 local function update_hp_bar(self)
-	local quota = math.max(0, self.current_hp / self.max_hp)
-	go.set("#hp_fill", "scale.x",  quota * 5.7)
+	local quota = math.max(0, math.min(1, self.current_hp / self.max_hp))
+	pcall(go.set, "#hp_arc", "hp", vmath.vector4(quota, 0, 0, 0))
 end
 
 local function show_damage_fx(self, amount, is_heal, custom_color)
 	local p = go.get_world_position()
-	p.x = p.x + math.random(-30, 30)
-	p.y = p.y + 20
+	p.x = p.x + math.random(-26, 26)
+	p.y = p.y + 24
 
 	local damage_obj = factory.create("#damage_factory", p)
 	local label_url = msg.url(nil, damage_obj, "label")
 
-	-- Определяем текст и цвет
 	local text = ""
-	local color = custom_color or vmath.vector4(1, 1, 1, 1) -- Белый по умолчанию
+	local color = custom_color or vmath.vector4(1, 1, 1, 1)
 
 	if not custom_color then
 		if is_heal then
 			text = "+" .. tostring(amount)
-			color = vmath.vector4(0.2, 1, 0.2, 1) -- Зеленый
+			color = vmath.vector4(0.22, 0.84, 0.36, 1)
 		elseif type(amount) == "string" then
 			text = tostring(amount)
-			color = vmath.vector4(1, 0.2, 0.2, 1)
+			color = vmath.vector4(1, 0.28, 0.34, 1)
 		else
 			text = "-" .. tostring(amount)
-			color = vmath.vector4(1, 0.2, 0.2, 1) -- Красный
+			color = vmath.vector4(1, 0.28, 0.34, 1)
 		end
 	else
 		text = tostring(amount)
 	end
 
-	label.set_text(label_url, text)
-	-- Устанавливаем цвет текста
+	go.set(label_url, "text", text)
 	go.set(label_url, "color", color)
 end
 
@@ -134,24 +214,20 @@ local function update_rage_state(self)
 	if is_enraged_now and not self.is_enraged then
 		self.is_enraged = true
 		local pos = go.get_world_position()
-		pos.z = pos.z - 0.1 -- Слой чуть выше юнита
-
-		local props = {
-			name = hash("rage")
-		}
+		pos.z = pos.z - 0.1
 
 		if not self.rage_effect_id then
-			self.rage_effect_id = factory.create("#effect_constant_factory", pos, nil, props, 1.0)
+			self.rage_effect_id = factory.create("#effect_constant_factory", pos, nil, { name = hash("rage") }, 1.0)
 			msg.post(self.rage_effect_id, "set_parent", { parent_id = go.get_id(), keep_world_transform = 1 })
 		end
 
-		show_damage_fx(self, "RAGE!", false, vmath.vector4(1.0, 0.25, 0.1, 1.0))
+		show_damage_fx(self, "RAGE!", false, vmath.vector4(1.0, 0.28, 0.16, 1.0))
 
 		if not self.is_frozen then
 			go.cancel_animations("#sprite", "tint")
-			go.animate("#sprite", "tint", go.PLAYBACK_LOOP_PINGPONG, vmath.vector4(1.25, 0.7, 0.6, 1.0), go.EASING_INOUTSINE, 0.6)
+			go.animate("#sprite", "tint", go.PLAYBACK_LOOP_PINGPONG, vmath.vector4(1.25, 0.72, 0.62, 1.0), go.EASING_INOUTSINE, 0.6)
 			go.cancel_animations("#outline", "tint")
-			go.set("#outline", "tint", vmath.vector4(1.0, 0.2, 0.1, 0.85))
+			go.set("#outline", "tint", vmath.vector4(1.0, 0.25, 0.15, 0.88))
 			go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.35, go.EASING_INOUTSINE, 0.7)
 		end
 	elseif not is_enraged_now and self.is_enraged then
@@ -169,55 +245,124 @@ local function update_rage_state(self)
 	end
 end
 
--- Вспомогательная функция лечения
 local function heal(self, amount)
-	-- 1. Считаем, сколько реально можем восстановить до капа
 	local missing_hp = self.max_hp - self.current_hp
-
-	-- 2. Если лечить нечего (уже фулл хп), просто выходим
 	if missing_hp <= 0 then
 		return
 	end
 	local pos = go.get_world_position()
-	pos.z = pos.z + 0.1 -- Слой чуть выше юнита
+	pos.z = pos.z + 0.1
 
-	-- 2. Свойства для передачи в новый объект
-	-- В factory.create последний аргумент - это свойства (properties)
-	local props = {
-		name =  hash("heal") 
-	}
-
-	-- 3. СОЗДАНИЕ ЧЕРЕЗ ФАБРИКУ
-	-- factory.create(url, [pos], [rot], [properties], [scale])
-	self.effect_id = factory.create("#effect_one_shot_factory", pos, nil, props, 1.0)
+	self.effect_id = factory.create("#effect_one_shot_factory", pos, nil, { name = hash("heal") }, 1.0)
 	msg.post(self.effect_id, "set_parent", { parent_id = go.get_id(), keep_world_transform = 1 })
-	
-	-- 3. Выбираем меньшее из: "сколько просят" или "сколько не хватает"
-	local actual_heal = math.min(amount, missing_hp)
 
-	-- 4. Применяем лечение
+	local actual_heal = math.min(amount, missing_hp)
 	self.current_hp = self.current_hp + actual_heal
 
-	local radius = 70 -- Используем значение способности как радиус
-	local target_scale = radius / 32   -- Т.к. спрайт 64x64, его радиус 32
-
-	-- 2. Визуальный эффект (спрайт #effect)
-	-- Сбрасываем состояние
+	local radius = 70
+	local target_scale = radius / 32
 	go.set("#effect", "scale", vmath.vector3(0, 0, 1))
-	go.set("#effect", "tint", vmath.vector4(.2, .9, .21, 1))
-
-	-- Анимация расширения и затухания
+	go.set("#effect", "tint", vmath.vector4(0.22, 0.84, 0.36, 1))
 	go.animate("#effect", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(target_scale, target_scale, 1), go.EASING_OUTQUAD, 0.4)
 	go.animate("#effect", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_OUTQUAD, 0.4)
-	
-	-- 5. Визуал: передаем именно actual_heal, чтобы не вводить игрока в заблуждение
+
 	unit_manager.update_hp(go.get_id(), self.current_hp)
 	update_hp_bar(self)
 	show_damage_fx(self, actual_heal, true)
 	update_rage_state(self)
-
 end
+
+local function update_eye_tracking(self, dt)
+	if self.is_dead then return end
+
+	if self.hit_eye_timer > 0 then
+		self.hit_eye_timer = self.hit_eye_timer - dt
+		if self.hit_eye_timer <= 0 then
+			set_eyes_visible(self, true, false)
+		end
+		return
+	end
+
+	if not self.has_pupil or not self.eye_cfg then return end
+
+	local my_id = go.get_id()
+	local my_pos = go.get_world_position()
+	local look_target = nil
+
+	if my_id == unit_manager.active_unit_id and unit_manager.aim_target_pos then
+		look_target = unit_manager.aim_target_pos
+	elseif unit_manager.active_unit_id and unit_manager.active_unit_id ~= my_id and go.exists(unit_manager.active_unit_id) then
+		look_target = go.get_world_position(unit_manager.active_unit_id)
+	end
+
+	local tx, ty = 0, 0
+	if look_target then
+		local diff = look_target - my_pos
+		diff.z = 0
+		local len = vmath.length(diff)
+		if len > 4 then
+			local dir = diff / len
+			tx = dir.x * 0.85
+			ty = dir.y * 0.85
+		end
+	end
+
+	local k = math.min(1.0, dt * 14.0)
+	self.pupil_ox = self.pupil_ox + (tx - self.pupil_ox) * k
+	self.pupil_oy = self.pupil_oy + (ty - self.pupil_oy) * k
+
+	local dx = self.eye_cfg.dx * self.squash_x
+	local dy = self.eye_cfg.dy * self.squash_y
+	go.set("#eye_l_pupil", "position", vmath.vector3(-dx + self.pupil_ox, dy + self.pupil_oy, 0.26))
+	go.set("#eye_r_pupil", "position", vmath.vector3(dx + self.pupil_ox, dy + self.pupil_oy, 0.26))
+	go.set("#eye_l_pupil", "scale", vmath.vector3(BASE_PUPIL_SCALE, BASE_PUPIL_SCALE, 1))
+	go.set("#eye_r_pupil", "scale", vmath.vector3(BASE_PUPIL_SCALE, BASE_PUPIL_SCALE, 1))
+end
+
+local function update_hp_arc_crowding(self, dt)
+	self.arc_check_timer = self.arc_check_timer - dt
+	if self.arc_check_timer > 0 then return end
+	self.arc_check_timer = 0.12
+
+	local my_id = go.get_id()
+	local my_pos = go.get_world_position()
+	local crowded = false
+	for uid, _ in pairs(unit_manager.all_units) do
+		if uid ~= my_id and go.exists(uid) then
+			local other = go.get_world_position(uid)
+			local dx = math.abs(other.x - my_pos.x)
+			local dy = other.y - my_pos.y
+			if dx < 46 and dy > 6 and dy < 66 then
+				crowded = true
+				break
+			end
+		end
+	end
+
+	local target_alpha = crowded and 0.45 or 1.0
+	local c = self.hp_color
+	pcall(go.set, "#hp_arc", "tint", vmath.vector4(c.x, c.y, c.z, target_alpha))
+end
+
 function update(self, dt)
+	-- Плавный возврат squash & stretch, если нет активной натяжки рогатки.
+	if not self.is_pulling and self.squash_timer > 0 then
+		self.squash_timer = math.max(0, self.squash_timer - dt)
+		local k = math.min(1.0, dt * 18.0)
+		self.squash_x = self.squash_x + (1.0 - self.squash_x) * k
+		self.squash_y = self.squash_y + (1.0 - self.squash_y) * k
+		if self.squash_timer == 0 then
+			self.squash_x, self.squash_y = 1.0, 1.0
+		end
+		apply_visual_scale(self, self.squash_x, self.squash_y)
+	end
+
+	update_eye_tracking(self, dt)
+	update_hp_arc_crowding(self, dt)
+
+	-- Во время hit-stop юниты заморожены: не считаем их остановившимися.
+	if unit_manager.is_time_frozen then return end
+
 	if not self.is_moving then return end
 
 	local vel = go.get("#collisionobject", "linear_velocity")
@@ -228,239 +373,235 @@ function update(self, dt)
 		return
 	end
 
-	-- Если скорость упала - сообщаем гейм-менеджеру
 	if speed < 0.1 then
 		self.is_moving = false
 		go.set("#collisionobject", "linear_velocity", vmath.vector3(0, 0, 0))
 		particlefx.stop("#trail")
-		-- УМЕНИЕ: Паладин (Heal on stop)
 		if self.ability_method == "heal_on_stop" then
 			heal(self, self.ability_value)
 			timer.delay(1, false, function()
 				msg.post(GAME_MANAGER, "unit_stopped", { id = go.get_id() })
 			end)
-			-- УМЕНИЕ: Танк (Wave/Heavy Impact - отталкивание в конце хода)
 		elseif self.ability_method == "heavy_impact" then
-			-- 1. Расчеты радиуса
 			local radius = 150
 			local target_scale = radius / 32
 
-			-- 2. Визуальный эффект: анимация сжатия/топота Танка (squash & stretch)
-			go.animate("#sprite", "scale.x", go.PLAYBACK_ONCE_PINGPONG, 0.28, go.EASING_OUTBOUNCE, 0.25)
-			go.animate("#sprite", "scale.y", go.PLAYBACK_ONCE_PINGPONG, 0.13, go.EASING_OUTBOUNCE, 0.25)
+			trigger_squash(self, 0, 1, 0.24)
 
-			-- Золотисто-огненная ударная волна (#effect)
 			go.set("#effect", "scale", vmath.vector3(0.1, 0.1, 1))
-			go.set("#effect", "tint", vmath.vector4(1.0, 0.72, 0.18, 0.95))
+			go.set("#effect", "tint", vmath.vector4(0.96, 0.72, 0.18, 0.95))
 			go.animate("#effect", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(target_scale * 1.1, target_scale * 1.1, 1), go.EASING_OUTQUAD, 0.35)
 			go.animate("#effect", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_OUTQUAD, 0.35)
 
-			-- Сокрушительный звук удара и сотрясение экрана
 			sound.play_bounce(true)
 			pcall(rendercam.shake, 9, 0.22)
 
-			-- 3. Сообщение в GameManager с передачей радиуса
-			msg.post(GAME_MANAGER, "trigger_wave", { 
-				pos = go.get_world_position(), 
-				owner_id = go.get_id(), 
+			msg.post(GAME_MANAGER, "trigger_wave", {
+				pos = go.get_world_position(),
+				owner_id = go.get_id(),
 				force = self.ability_value,
 				radius = radius
 			})
 
-			-- Динамичная передача хода через 0.55с вместо прежней задержки 2 секунды
 			timer.delay(0.55, false, function()
 				if self.constant_trail_id then
-					local ok, err = pcall(go.delete, self.constant_trail_id)
-					if not ok then
-						print("Эффект уже был удален или недоступен: " .. tostring(err))
-					end
+					pcall(go.delete, self.constant_trail_id)
 					self.constant_trail_id = nil
 				end
 				msg.post(GAME_MANAGER, "unit_stopped", { id = go.get_id() })
 			end)
 		else
-			-- Оповещаем Game Manager, что этот юнит закончил движение
 			msg.post(GAME_MANAGER, "unit_stopped", { id = go.get_id() })
 		end
 	end
 end
 
 function on_message(self, message_id, message, sender)
-	-- 1. Импульс от игрока или ИИ
-	if message_id == hash("apply_impulse") then
-		local props = { name = hash("trail") }
-		particlefx.play("#trail")
-		if not self.constant_trail_id then
-
-			local current_pos = go.get_world_position() -- Получаем позицию юнита
-			current_pos.z = current_pos.z -  0.95
-		--	self.constant_trail_id = factory.create("#effect_trail_factory", current_pos, nil, props, 1.0)
-			print(current_pos)
-		--	msg.post(self.constant_trail_id, "set_parent", { parent_id = go.get_id(), keep_world_transform = 1 })
+	if message_id == hash("set_pull_stretch") then
+		if message.active and message.dir then
+			self.is_pulling = true
+			local s = math.min(1.0, message.strength or 0)
+			local ax = math.abs(message.dir.x)
+			local ay = math.abs(message.dir.y)
+			-- Упругая деформация до [1.18, 0.84] вдоль оси натяжки рогатки.
+			self.squash_x = 1.0 + s * (0.18 * ay - 0.16 * ax)
+			self.squash_y = 1.0 + s * (0.18 * ax - 0.16 * ay)
+			apply_visual_scale(self, self.squash_x, self.squash_y)
+		else
+			self.is_pulling = false
+			self.squash_timer = 0.16
 		end
+
+	elseif message_id == hash("apply_impulse") then
+		self.is_pulling = false
+		particlefx.play("#trail")
 		go.cancel_animations("#outline", "tint")
-		-- Уводим альфу в 0
 		go.set("#outline", "tint.w", 0)
 		self.stop_timer = 1
 		self.is_moving = true
-		self.damage_dealt = false
+		self.hit_targets = {}
 		local base_move_speed = 1000 * self.speed_multiplier
 
-		-- Если нас заморозил Маг Льда
 		if self.is_frozen then
 			base_move_speed = base_move_speed * 0.5
-			self.is_frozen = false -- Эффект на один ход
+			self.is_frozen = false
 			if self.freeze_effect_id then
-				local ok, err = pcall(go.delete, self.freeze_effect_id)
-				if not ok then
-					print("Эффект уже был удален или недоступен: " .. tostring(err))
-				end
+				pcall(go.delete, self.freeze_effect_id)
 				self.freeze_effect_id = nil
 			end
 			if self.constant_effect_id then
 				pcall(go.delete, self.constant_effect_id)
 				self.constant_effect_id = nil
 			end
-			-- Разморозка: всплеск разлетающихся осколков льда
 			go.set("#effect", "scale", vmath.vector3(0, 0, 1))
 			go.set("#effect", "tint", vmath.vector4(0.4, 0.85, 1.0, 0.9))
 			go.animate("#effect", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(2.5, 2.5, 1), go.EASING_OUTQUAD, 0.3)
 			go.animate("#effect", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_OUTQUAD, 0.3)
 
-			-- Возвращаем цвет спрайта
 			go.cancel_animations("#sprite", "tint")
 			if self.is_enraged then
-				go.animate("#sprite", "tint", go.PLAYBACK_LOOP_PINGPONG, vmath.vector4(1.25, 0.7, 0.6, 1.0), go.EASING_INOUTSINE, 0.6)
+				go.animate("#sprite", "tint", go.PLAYBACK_LOOP_PINGPONG, vmath.vector4(1.25, 0.72, 0.62, 1.0), go.EASING_INOUTSINE, 0.6)
 				go.cancel_animations("#outline", "tint")
-				go.set("#outline", "tint", vmath.vector4(1.0, 0.2, 0.1, 0.85))
+				go.set("#outline", "tint", vmath.vector4(1.0, 0.25, 0.15, 0.88))
 				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.35, go.EASING_INOUTSINE, 0.7)
 			else
 				go.animate("#sprite", "tint", go.PLAYBACK_ONCE_FORWARD, vmath.vector4(1, 1, 1, 1), go.EASING_OUTQUAD, 0.3)
 				go.cancel_animations("#outline", "tint")
 				go.set("#outline", "tint.w", 0)
 			end
-			print("frozen" .. base_move_speed)
 		end
 
-		-- Вектор уже должен приходить нормализованным из менеджера, но на всякий случай:
 		local dir = vmath.normalize(message.vector)
+		trigger_squash(self, -dir.x, -dir.y, 0.16)
 		go.set("#collisionobject", "linear_velocity", dir * base_move_speed)
 
-		-- 2. Столкновение (Атака)
 	elseif message_id == hash("contact_point_response") then
 		if message.group == hash("unit") then
 			self.stop_timer = 1
-			-- Проверяем команду цели
-			local target_url = msg.url(nil, message.other_id, "unit")
-			local target_team = go.get(target_url, "team_type")
+			local other_id = message.other_id
+			local n = message.normal or vmath.vector3(0, 1, 0)
+			trigger_squash(self, n.x, n.y, 0.16)
 
-			if target_team ~= self.team_type and state.current_team == self.team_type then
-				local final_damage = self.damage
-				local hit_gain = 1.0
-				-- УМЕНИЕ: Берсерк (Rage)
-				if self.ability_method == "rage_damage" and (self.current_hp / self.max_hp * 100) < self.ability_value then
-					final_damage = final_damage * 2
-					hit_gain = 1.25
-				end
+			if other_id ~= nil and not self.hit_targets[other_id] then
+				self.hit_targets[other_id] = true
 
-				-- Сочный звук удара!
-				sound.play_hit(hit_gain)
+				local target_url = msg.url(nil, other_id, "unit")
+				local ok_team, target_team = pcall(go.get, target_url, "team_type")
 
-				msg.post(message.other_id, "take_damage", { amount = final_damage, attacker_id = go.get_id() })
+				if ok_team and target_team ~= self.team_type and state.current_team == self.team_type then
+					local final_damage = self.damage
+					local hit_gain = 1.0
+					if self.ability_method == "rage_damage" and (self.current_hp / self.max_hp * 100) < self.ability_value then
+						final_damage = final_damage * 2
+						hit_gain = 1.25
+					end
 
-				-- УМЕНИЕ: Вампир (Life Leech)
-				if self.ability_method == "life_leech" then
-					local life_steal = math.floor(final_damage * (self.ability_value / 100))
-					heal(self, life_steal)
+					unit_manager.combo_count = (unit_manager.combo_count or 0) + 1
+					local combo = unit_manager.combo_count
+					local pitch = math.min(1.65, 1.0 + (combo - 1) * 0.12)
+					sound.play_hit(hit_gain, pitch)
 
-					-- УМЕНИЕ: Маг Льда (Freeze)	
-				elseif self.ability_method == "freeze_hit" then
-					msg.post(message.other_id, "apply_freeze", { slow_factor = self.ability_value / 100 })
-				end
-			elseif target_team == self.team_type and state.current_team == self.team_type then
-				-- Соударение с союзником: воспроизводим звук отскока только при реальном ударе
-				if message.applied_impulse and message.applied_impulse > 10 then
-					sound.play_bounce(false)
-				end
+					if combo >= 2 then
+						show_damage_fx(self, "x" .. combo .. "!", false, vmath.vector4(0.96, 0.72, 0.18, 1.0))
+					end
 
-				-- УМЕНИЕ: Монах (Prayer - хил союзника при контакте)
-				if self.ability_method == "touch_heal" then
-					print("touch_heal" .. self.ability_value)
-					msg.post(message.other_id, "heal", { amount = self.ability_value })
+					-- Направленная отдача камеры и Hit Stop на сильном ударе/комбо.
+					pcall(rendercam.recoil, vmath.vector3(n.x * 6, n.y * 6, 0), 0.14)
+					if combo >= 2 or final_damage >= 22 then
+						msg.post(GAME_MANAGER, "hit_stop", { duration = 0.045 })
+					end
+
+					msg.post(other_id, "take_damage", {
+						amount = final_damage,
+						attacker_id = go.get_id(),
+						normal = n,
+					})
+
+					if self.ability_method == "life_leech" then
+						local life_steal = math.floor(final_damage * (self.ability_value / 100))
+						heal(self, life_steal)
+					elseif self.ability_method == "freeze_hit" then
+						msg.post(other_id, "apply_freeze", { slow_factor = self.ability_value / 100 })
+					end
+				elseif ok_team and target_team == self.team_type and state.current_team == self.team_type then
+					if message.applied_impulse and message.applied_impulse > 10 then
+						local combo = math.max(1, unit_manager.combo_count or 1)
+						sound.play_bounce(false, math.min(1.45, 1.0 + (combo - 1) * 0.08))
+					end
+
+					if self.ability_method == "touch_heal" then
+						msg.post(other_id, "heal", { amount = self.ability_value })
+					end
 				end
 			end
 		elseif message.group == hash("wall") then
-			-- Отскок от стены арены (только при реальном динамическом соударении)
 			if message.applied_impulse and message.applied_impulse > 15 then
+				local n = message.normal or vmath.vector3(1, 0, 0)
+				trigger_squash(self, n.x, n.y, 0.14)
 				local is_heavy = message.applied_impulse > 350
-				sound.play_bounce(is_heavy)
+				local combo = math.max(1, unit_manager.combo_count or 1)
+				sound.play_bounce(is_heavy, math.min(1.45, 1.0 + (combo - 1) * 0.08))
 			end
 		end
 
-		-- 3. Получение урона
 	elseif message_id == hash("take_damage") then
+		if type(message.amount) ~= "number" then
+			return
+		end
 		if state.current_team ~= self.team_type then
-			-- УМЕНИЕ: Призрак (Evasion)
 			if self.ability_method == "evasion" and math.random(1, 100) <= self.ability_value then
 				show_damage_fx(self, "MISS", false)
 				return
 			end
 
+			-- Эмоция X X на 0.25 сек + Squash & Stretch вдоль удара.
+			self.hit_eye_timer = 0.25
+			set_eyes_visible(self, false, true)
+			local n = message.normal or vmath.vector3(0, 1, 0)
+			trigger_squash(self, n.x, n.y, 0.22)
+
 			local pos = go.get_world_position()
-			pos.z = pos.z + 0.1 -- Слой чуть выше юнита
-
-			-- 2. Свойства для передачи в новый объект
-			-- В factory.create последний аргумент - это свойства (properties)
-			local props = {
-				name =  hash("damage") 
-			}
-
-			-- 3. СОЗДАНИЕ ЧЕРЕЗ ФАБРИКУ
-			-- factory.create(url, [pos], [rot], [properties], [scale])
-			self.effect_id = factory.create("#effect_one_shot_factory", pos, nil, props, 1.0)
+			pos.z = pos.z + 0.1
+			self.effect_id = factory.create("#effect_one_shot_factory", pos, nil, { name = hash("damage") }, 1.0)
 			msg.post(self.effect_id, "set_parent", { parent_id = go.get_id(), keep_world_transform = 1 })
-			
+
 			self.current_hp = self.current_hp - message.amount
 			unit_manager.update_hp(go.get_id(), self.current_hp)
 
-			local radius = 70 -- Используем значение способности как радиус
-			local target_scale = radius / 32   -- Т.к. спрайт 64x64, его радиус 32
-
-			-- 2. Визуальный эффект (спрайт #effect)
-			-- Сбрасываем состояние
+			local radius = 70
+			local target_scale = radius / 32
 			go.set("#effect", "scale", vmath.vector3(0, 0, 1))
-			go.set("#effect", "tint", vmath.vector4(.9, .3, .21, 1))
-			go.animate("#effect", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(target_scale, target_scale, 1), go.EASING_OUTQUAD, 0.4)
-			go.animate("#effect", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_OUTQUAD, 0.4)
+			go.set("#effect", "tint", vmath.vector4(0.96, 0.72, 0.18, 0.95))
+			go.animate("#effect", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(target_scale, target_scale, 1), go.EASING_OUTQUAD, 0.3)
+			go.animate("#effect", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_OUTQUAD, 0.3)
 
-			-- Вспышка урона с сохранением тинта заморозки / ярости
+			-- Hit Flash: резкая белая вспышка фишки и портрета на 1–2 кадра.
 			go.cancel_animations("#sprite", "tint")
+			go.cancel_animations("#platform", "tint")
 			local base_tint = vmath.vector4(1, 1, 1, 1)
 			if self.is_frozen then
 				base_tint = vmath.vector4(0.45, 0.75, 1.25, 1.0)
 			elseif self.is_enraged then
-				base_tint = vmath.vector4(1.25, 0.7, 0.6, 1.0)
+				base_tint = vmath.vector4(1.25, 0.72, 0.62, 1.0)
 			end
-			go.set("#sprite", "tint", base_tint)
-			go.animate("#sprite", "tint", go.PLAYBACK_ONCE_PINGPONG, vmath.vector4(3, 3, 3, 1), go.EASING_INOUTSINE, 0.2, 0, function()
-				if self.is_frozen then
-					go.set("#sprite", "tint", vmath.vector4(0.45, 0.75, 1.25, 1.0))
-				elseif self.is_enraged then
-					go.animate("#sprite", "tint", go.PLAYBACK_LOOP_PINGPONG, vmath.vector4(1.25, 0.7, 0.6, 1.0), go.EASING_INOUTSINE, 0.6)
-				else
-					go.set("#sprite", "tint", vmath.vector4(1, 1, 1, 1))
+			go.set("#sprite", "tint", vmath.vector4(4, 4, 4, 1))
+			go.set("#platform", "tint", vmath.vector4(3.2, 3.2, 3.2, 1))
+			go.animate("#platform", "tint", go.PLAYBACK_ONCE_FORWARD, vmath.vector4(1, 1, 1, 1), go.EASING_OUTQUAD, 0.1)
+			go.animate("#sprite", "tint", go.PLAYBACK_ONCE_FORWARD, base_tint, go.EASING_OUTQUAD, 0.1, 0, function()
+				if self.is_enraged and not self.is_frozen then
+					go.animate("#sprite", "tint", go.PLAYBACK_LOOP_PINGPONG, vmath.vector4(1.25, 0.72, 0.62, 1.0), go.EASING_INOUTSINE, 0.6)
 				end
 			end)
-			
+
 			update_hp_bar(self)
 			show_damage_fx(self, message.amount, false)
 			update_rage_state(self)
 
 			if self.current_hp <= 0 then
-				-- УМЕНИЕ: Подрывник (Explosion on death)
+				self.is_dead = true
 				if self.ability_method == "death_explosion" then
-					msg.post(GAME_MANAGER, "trigger_explosion", { 
-						pos = go.get_world_position(), 
+					msg.post(GAME_MANAGER, "trigger_explosion", {
+						pos = go.get_world_position(),
 						damage = self.ability_value,
 						radius = 160,
 						owner_id = go.get_id()
@@ -486,7 +627,7 @@ function on_message(self, message_id, message, sender)
 					pcall(go.delete, self.constant_trail_id)
 					self.constant_trail_id = nil
 				end
-				-- Сообщаем менеджеру о смерти, чтобы он удалил нас из очереди
+
 				local my_id = go.get_id()
 				local death_pos = go.get_world_position()
 				local is_last_enemy = (self.team_type == 2 and #unit_manager.teams[2] == 1 and #unit_manager.teams[1] > 0)
@@ -494,11 +635,10 @@ function on_message(self, message_id, message, sender)
 				msg.post(GAME_MANAGER, "unit_died", { id = my_id, killer_id = sender, team = self.team_type, pos = death_pos })
 
 				if is_last_enemy then
-					-- Кинематографическое растворение последнего врага
 					go.cancel_animations("#sprite", "tint")
-					go.set("#sprite", "tint", vmath.vector4(2.5, 2.5, 2.5, 1.0))
-					pcall(go.animate, "#sprite", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(1.35, 1.35, 1), go.EASING_OUTQUAD, 0.4)
-					pcall(go.animate, "#sprite", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_INQUAD, 0.45, 0.1, function()
+					go.set("#sprite", "tint", vmath.vector4(2.8, 2.8, 2.8, 1.0))
+					pcall(go.animate, "#sprite", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0.25, 0.25, 1), go.EASING_OUTQUAD, 0.35)
+					pcall(go.animate, "#sprite", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_INQUAD, 0.38, 0.05, function()
 						if go.exists(my_id) then
 							go.delete(my_id, true)
 						end
@@ -509,75 +649,60 @@ function on_message(self, message_id, message, sender)
 				return
 			end
 		end
+
 	elseif message_id == hash("apply_freeze") and state.current_team ~= self.team_type then
 		if self.ability_method == "stationary_shield" then
 			show_damage_fx(self, "BLOCK", false)
 			return
 		end
 		local pos = go.get_world_position()
-		pos.z = pos.z - 0.1 -- Слой чуть выше юнита
-
-		-- 2. Свойства для передачи в новый объект
-		-- В factory.create последний аргумент - это свойства (properties)
-		local props = {
-			name =  hash("freeze") 
-		}
-
-		-- 3. СОЗДАНИЕ ЧЕРЕЗ ФАБРИКУ
-		-- factory.create(url, [pos], [rot], [properties], [scale])
+		pos.z = pos.z - 0.1
 		if not self.freeze_effect_id then
-			self.freeze_effect_id = factory.create("#effect_constant_factory", pos, nil, props, 1.0)
+			self.freeze_effect_id = factory.create("#effect_constant_factory", pos, nil, { name = hash("freeze") }, 1.0)
 			msg.post(self.freeze_effect_id, "set_parent", { parent_id = go.get_id(), keep_world_transform = 1 })
 		end
 		self.is_frozen = true
 		show_damage_fx(self, "FREEZE!", false, vmath.vector4(0.3, 0.8, 1.0, 1.0))
 
-		-- Визуальное оледенение спрайта юнита и ледяная аура
 		go.cancel_animations("#sprite", "tint")
 		go.set("#sprite", "tint", vmath.vector4(0.45, 0.75, 1.25, 1.0))
 		go.cancel_animations("#outline", "tint")
 		go.set("#outline", "tint", vmath.vector4(0.25, 0.85, 1.0, 0.85))
 		go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.35, go.EASING_INOUTSINE, 1.0)
 
-		local radius = 70 -- Используем значение способности как радиус
-		local target_scale = radius / 32   -- Т.к. спрайт 64x64, его радиус 32
-
-		-- 2. Визуальный эффект (спрайт #effect)
-		-- Сбрасываем состояние
+		local radius = 70
+		local target_scale = radius / 32
 		go.set("#effect", "scale", vmath.vector3(0, 0, 1))
-		go.set("#effect", "tint", vmath.vector4(.2, .6, 1.0, 1))
-
-		-- Анимация расширения и затухания
+		go.set("#effect", "tint", vmath.vector4(0.2, 0.6, 1.0, 1))
 		go.animate("#effect", "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(target_scale, target_scale, 1), go.EASING_OUTQUAD, 0.4)
 		go.animate("#effect", "tint.w", go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_OUTQUAD, 0.4)
-		
-		print("isfrozen")
+
 	elseif message_id == hash("heal") and state.current_team == self.team_type then
 		heal(self, message.amount)
-	
+
 	elseif message_id == hash("heal_reaper") and state.current_team == self.team_type then
 		heal(self, self.ability_value)
-	elseif message_id == hash("set_active") then
-		-- 1. Всегда отменяем старую анимацию, чтобы не плодить слои
-		go.cancel_animations("#outline", "tint")
 
+	elseif message_id == hash("set_active") then
+		go.cancel_animations("#outline", "tint")
 		if message.active then
 			if self.is_frozen then
 				go.set("#outline", "tint", vmath.vector4(0.25, 0.85, 1.0, 1.0))
 				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.4, go.EASING_INOUTSINE, 0.8)
 			elseif self.is_enraged then
-				go.set("#outline", "tint", vmath.vector4(1.0, 0.2, 0.1, 1.0))
+				go.set("#outline", "tint", vmath.vector4(1.0, 0.25, 0.15, 1.0))
 				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.4, go.EASING_INOUTSINE, 0.6)
 			else
-				go.set("#outline", "tint", vmath.vector4(1.0, 1.0, 1.0, 1.0))
-				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.5, go.EASING_INOUTSINE, 1.0)
+				-- Золотое пульсирующее кольцо #F5B82E вокруг активного героя.
+				go.set("#outline", "tint", vmath.vector4(0.961, 0.722, 0.180, 1.0))
+				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.42, go.EASING_INOUTSINE, 0.75)
 			end
 		else
 			if self.is_frozen then
 				go.set("#outline", "tint", vmath.vector4(0.25, 0.85, 1.0, 0.7))
 				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.3, go.EASING_INOUTSINE, 1.2)
 			elseif self.is_enraged then
-				go.set("#outline", "tint", vmath.vector4(1.0, 0.2, 0.1, 0.7))
+				go.set("#outline", "tint", vmath.vector4(1.0, 0.25, 0.15, 0.7))
 				go.animate("#outline", "tint.w", go.PLAYBACK_LOOP_PINGPONG, 0.3, go.EASING_INOUTSINE, 0.8)
 			else
 				go.set("#outline", "tint.w", 0)

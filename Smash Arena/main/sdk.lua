@@ -37,12 +37,29 @@ M.platform_paused = false
 M.tab_hidden = false
 M.last_interstitial_time = 0  -- timestamp of last interstitial shown (os.time)
 
--- Minimum seconds between interstitial ads (60 seconds)
-local AD_COOLDOWN = 60
+-- Minimum seconds between interstitial ads. На веб-платформе реклама
+-- показывается редко и только между боями, чтобы не рвать первую сессию.
+local AD_COOLDOWN = 180
 local resume_gameplay_after_ad = false
 
 -- Bridge reference (Playgama)
 local bridge = nil
+
+-- Poki SDK bridge. На других порталах window.PokiSDK отсутствует,
+-- поэтому все вызовы безопасно превращаются в no-op.
+local function poki_available()
+	if not (html5 and html5.run) then return false end
+	-- PokiSDK подключается и на других порталах, но реклама/ lifecycle
+	-- должны работать только на доменах Poki.
+	local ok, res = pcall(html5.run,
+		"(window.PokiSDK && /(^|\\.)poki\\.(com|io)$/i.test(location.hostname)) ? '1' : '0'")
+	return ok and res == "1"
+end
+
+local function poki_run(action)
+	if not (html5 and html5.run) then return end
+	pcall(html5.run, "if (window._pokiRun) window._pokiRun('" .. tostring(action) .. "');")
+end
 
 -- Ad callbacks for Playgama
 local current_interstitial_cb = nil
@@ -81,6 +98,9 @@ local function log(...)
 end
 
 function M.get_platform_id()
+	if poki_available() then
+		return "poki"
+	end
 	if bridge and bridge.platform and bridge.platform.id then
 		local ok, pid = pcall(bridge.platform.id)
 		if ok and pid and pid ~= "" then
@@ -123,9 +143,7 @@ end
 local function pause_audio()
 	log("🔇 Pausing/muting game audio")
 
-	-- 1. Defold Sound Groups Gain (master, music, sfx)
-	pcall(sound.set_group_gain, hash("master"), 0)
-	pcall(sound.set_group_gain, "master", 0)
+	-- 1. Defold Sound Groups Gain (music, sfx)
 	pcall(sound.set_group_gain, hash("music"), 0)
 	pcall(sound.set_group_gain, "music", 0)
 	pcall(sound.set_group_gain, hash("sfx"), 0)
@@ -188,8 +206,6 @@ local function resume_audio()
 	local music_vol = (state_ok and state.music_volume) or 0.8
 
 	-- 1. Defold Sound Groups Gain
-	pcall(sound.set_group_gain, hash("master"), 1)
-	pcall(sound.set_group_gain, "master", 1)
 	pcall(sound.set_group_gain, hash("music"), music_vol)
 	pcall(sound.set_group_gain, "music", music_vol)
 	pcall(sound.set_group_gain, hash("sfx"), sfx_vol)
@@ -1100,6 +1116,7 @@ function M.send_game_ready()
 	M.game_ready_sent = true
 
 	log("📤 send_game_ready() triggered — dispatching game_ready and in_game_loading_stopped events")
+	poki_run("gameLoadingFinished")
 	-- 1. Standard Playgama Bridge event for portals like Yandex, VK, Poki
 	send_platform_message("game_ready")
 	-- 2. CrazyGames Bridge adapter specifically requires in_game_loading_stopped to trigger CrazyGames.SDK.game.loadingStop()
@@ -1127,6 +1144,7 @@ function M.gameplay_start(world, level)
 	if M.gameplay_active then return end
 	M.gameplay_active = true
 	log("▶️ gameplay_start()", world, level)
+	poki_run("gameplayStart")
 
 	local opts = {}
 	if world then opts.world = tostring(world) end
@@ -1140,6 +1158,7 @@ function M.gameplay_stop(world, level)
 	if not M.gameplay_active then return end
 	M.gameplay_active = false
 	log("⏹️ gameplay_stop()", world, level)
+	poki_run("gameplayStop")
 
 	local opts = {}
 	if world then opts.world = tostring(world) end
@@ -1239,6 +1258,56 @@ function M.commercial_break(callback, placement)
 	end
 
 	local placement_str = tostring(placement or "interstitial")
+
+	-- Poki: отдельный SDK, который не использует Playgama bridge.
+	if poki_available() then
+		log("📺 Showing Poki interstitial ad (placement: " .. placement_str .. ")...")
+		M.last_interstitial_time = os.time()
+		M.ad_showing = true
+		if M.gameplay_active then
+			resume_gameplay_after_ad = true
+			M.gameplay_stop()
+		end
+		pause_audio()
+		current_interstitial_cb = callback
+		poki_run("commercialBreak")
+
+		local finished = false
+		local function finish_poki_interstitial()
+			if finished then return end
+			finished = true
+			M.ad_showing = false
+			resume_audio()
+			if resume_gameplay_after_ad then
+				resume_gameplay_after_ad = false
+				M.gameplay_start()
+			end
+			local cb = current_interstitial_cb
+			current_interstitial_cb = nil
+			if cb then cb() end
+		end
+
+		local poll_timer = nil
+		poll_timer = safe_timer_delay(0.1, true, function(_, handle)
+			local ok_eval, res = pcall(html5.run, "window._interstitialState || ''")
+			if not ok_eval then return end
+			if res == "opened" then
+				M.ad_showing = true
+				pause_audio()
+			elseif res == "closed" or res == "failed" then
+				safe_timer_cancel(handle)
+				finish_poki_interstitial()
+			end
+		end)
+		safe_timer_delay(15, false, function()
+			if not finished then
+				log("⚠️ Poki interstitial timeout")
+				if poll_timer then safe_timer_cancel(poll_timer) end
+				finish_poki_interstitial()
+			end
+		end)
+		return
+	end
 
 	pause_audio()
 
@@ -1385,7 +1454,7 @@ end
 
 M.show_interstitial = M.commercial_break
 
---- Show interstitial ad only if cooldown (AD_COOLDOWN = 60s) has elapsed since last one.
+--- Show interstitial ad only if cooldown (AD_COOLDOWN = 180s) has elapsed since last one.
 --- Safe to call every battle end — silently skips if too soon.
 function M.try_commercial_break(callback, placement)
 	local elapsed = os.time() - M.last_interstitial_time
@@ -1423,6 +1492,67 @@ function M.rewarded_break(on_reward, on_close, placement_or_size)
 	end
 
 	pause_audio()
+
+	-- Poki: rewardedBreak() резолвится уже после закрытия ролика.
+	if poki_available() then
+		log("🎁 Showing Poki rewarded ad (placement: " .. placement .. ")...")
+		M.ad_showing = true
+		current_reward_cb = on_reward
+		current_reward_close_cb = on_close
+		reward_granted = false
+		if M.gameplay_active then
+			resume_gameplay_after_ad = true
+			M.gameplay_stop()
+		end
+		poki_run("rewardedBreak")
+
+		local finished = false
+		local function finish_poki_reward(earned)
+			if finished then return end
+			finished = true
+			M.ad_showing = false
+			resume_audio()
+			if resume_gameplay_after_ad then
+				resume_gameplay_after_ad = false
+				M.gameplay_start()
+			end
+			if earned and current_reward_cb then
+				local cb = current_reward_cb
+				current_reward_cb = nil
+				pcall(cb)
+			end
+			current_reward_cb = nil
+			local close_cb = current_reward_close_cb
+			current_reward_close_cb = nil
+			if close_cb then pcall(close_cb, earned) end
+		end
+
+		local poll_timer = nil
+		poll_timer = safe_timer_delay(0.1, true, function(_, handle)
+			local ok_eval, res = pcall(html5.run, "(function(){return (window._rewardedState||'')+'|'+((window._rewardedEarned===true)?'1':'0');})()")
+			if not ok_eval then return end
+			local state, earned_flag = tostring(res):match("([^|]+)|([01])")
+			local earned = earned_flag == "1"
+			if state == "opened" then
+				M.ad_showing = true
+				pause_audio()
+			elseif state == "rewarded" then
+				safe_timer_cancel(handle)
+				finish_poki_reward(true)
+			elseif state == "closed" or state == "failed" then
+				safe_timer_cancel(handle)
+				finish_poki_reward(earned or reward_granted)
+			end
+		end)
+		safe_timer_delay(120, false, function()
+			if not finished then
+				log("⏳ Poki rewarded ad timeout")
+				if poll_timer then safe_timer_cancel(poll_timer) end
+				finish_poki_reward(reward_granted)
+			end
+		end)
+		return
+	end
 
 	-- Log detailed diagnostics to browser JS DevTools console
 	if html5 and html5.run then
@@ -1796,31 +1926,30 @@ function M.storage_get(keys, on_success, on_failure)
 	end
 
 	local responded = false
+	local bridge_pending = false
+	local bridge_error = nil
+	local js_fallback_done = false
 
-	-- Channel 1: Bridge Lua / WASM binding
-	if bridge and bridge.storage and bridge.storage.get then
-		pcall(function()
-			bridge.storage.get(keys_list, function(arg1, arg2)
-				if responded then return end
-				responded = true
-				local data = (type(arg2) == "table") and arg2 or ((type(arg1) == "table") and arg1 or nil)
-				log("📦 Playgama storage_get success, keys loaded:", data and next(data) ~= nil)
-				if on_success then on_success(nil, data) end
-			end, function(arg1, arg2)
-				local err = arg2 or arg1
-				log("⚠️ Playgama storage_get failure:", tostring(err))
-				if not (html5 and html5.run) then
-					if not responded then
-						responded = true
-						if on_failure then on_failure(err) end
-					end
-				end
-			end)
-		end)
+	local function succeed(data)
+		if responded then return end
+		responded = true
+		if on_success then on_success(nil, data) end
 	end
 
-	-- Channel 2: Direct browser JS fallback (CrazyGames SDK data & window.bridge)
-	if html5 and html5.run and not responded then
+	local function fail(err)
+		if responded then return end
+		responded = true
+		if on_failure then on_failure(err) end
+	end
+
+	-- Channel 2: Direct browser JS fallback (CrazyGames SDK data & window.bridge).
+	-- Это синхронный путь, поэтому он может ответить раньше моста.
+	local function try_js_fallback()
+		if js_fallback_done or responded or not (html5 and html5.run) then
+			return false
+		end
+		js_fallback_done = true
+
 		local key = (keys_list and keys_list[1]) or "player_profile"
 		local js = string.format([[
 			(function() {
@@ -1840,17 +1969,60 @@ function M.storage_get(keys, on_success, on_failure)
 		local ok, res = pcall(html5.run, js)
 		if ok and res and res ~= "" then
 			log("📦 Loaded storage directly from CrazyGames SDK:", key)
-			responded = true
 			local json_ok, decoded = pcall(json.decode, res)
 			local payload = {}
 			payload[key] = (json_ok and decoded) and decoded or res
-			if on_success then on_success(nil, payload) end
-			return
+			succeed(payload)
+			return true
+		end
+		return false
+	end
+
+	-- Channel 1: Bridge Lua / WASM binding
+	if bridge and bridge.storage and bridge.storage.get then
+		local registered, register_err = pcall(function()
+			bridge.storage.get(keys_list, function(arg1, arg2)
+				local data = (type(arg2) == "table") and arg2 or ((type(arg1) == "table") and arg1 or nil)
+				log("📦 Playgama storage_get success, keys loaded:", data and next(data) ~= nil)
+				succeed(data)
+			end, function(arg1, arg2)
+				local err = arg2 or arg1
+				log("⚠️ Playgama storage_get failure:", tostring(err))
+				bridge_error = err or "storage_error"
+				-- На веб-платформе сначала даём шанс синхронному JS-fallback.
+				if not (html5 and html5.run) or js_fallback_done then
+					fail(bridge_error)
+				end
+			end)
+		end)
+		bridge_pending = registered
+		if not registered and not bridge_error then
+			bridge_error = register_err or "storage_register_failed"
 		end
 	end
 
-	if not responded and on_success then
-		on_success(nil, nil)
+	try_js_fallback()
+
+	if responded then
+		return
+	end
+
+	if bridge_error then
+		fail(bridge_error)
+		return
+	end
+
+	if bridge_pending then
+		-- Мост принял запрос, но может не ответить (например, портал его не поддерживает).
+		-- Без таймаута state.load() и весь UI навсегда остались бы в состоянии загрузки.
+		safe_timer_delay(5, false, function()
+			if not responded then
+				log("⚠️ Playgama storage_get timeout, continuing without cloud data")
+				succeed(nil)
+			end
+		end)
+	else
+		succeed(nil)
 	end
 end
 

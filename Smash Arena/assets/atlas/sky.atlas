@@ -1,0 +1,4 @@
+images {
+  image: "/assets/sprites/battle_sky.png"
+}
+extrude_borders: 2
