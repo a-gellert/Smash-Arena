@@ -1,0 +1,12 @@
+pool auto battler
+turn based pool
+billiard battle game
+ricochet arena
+physics auto battler
+chip battle
+hero collector games
+pool tactics
+bounce battle
+arena auto battler
+disc fighters
+smash arena

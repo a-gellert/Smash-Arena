@@ -1,10 +1,10 @@
 {
   "bob_arguments" : {
-    "sha1" : "a81dbb0478e8b73931dc2d671563204f6ac0ef82",
-    "version" : "1.14.0",
-    "timestamp" : "2026-10-12 11:39:45"
+    "sha1" : "ee283d4dad9fa451dd6399d83602e1dc25133681",
+    "version" : "1.14.1",
+    "timestamp" : "2026-11-10 10:43:16"
   },
-  "defold_sdk" : "a81dbb0478e8b73931dc2d671563204f6ac0ef82",
+  "defold_sdk" : "ee283d4dad9fa451dd6399d83602e1dc25133681",
   "dependencies" : [ {
     "url" : "https://github.com/Insality/defold-event/archive/refs/tags/14.zip",
     "commit-sha1" : "3e841089340598d428bacb2acd349afa2d6e6ccf",
@@ -23,8 +23,8 @@
     "payload-sha1" : "60a2c35c6796a8b59ea1d6fe08165599b1977147"
   }, {
     "url" : "https://github.com/GameAnalytics/GA-SDK-DEFOLD/archive/master.zip",
-    "commit-sha1" : "8d659e19bbf5dee6d9b75b14bea8a94c96852eb8",
-    "payload-sha1" : "ea90f52cb61a01be1d838d67019674700c4fb08e"
+    "commit-sha1" : "579aa934387c389352774b992e034e53e0a911de",
+    "payload-sha1" : "17f7b37b23d7b24f36049edeea3c8080c3566d56"
   }, {
     "url" : "https://github.com/defold/extension-facebook/archive/refs/tags/10.0.0.zip",
     "commit-sha1" : "6e85a35f053c62231b5985a5c1319dd6514f6823",
