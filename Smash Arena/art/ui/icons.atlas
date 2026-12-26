@@ -1,0 +1,111 @@
+images {
+  image: "/art/ui/icons/i_bag.png"
+}
+images {
+  image: "/art/ui/icons/i_cards.png"
+}
+images {
+  image: "/art/ui/icons/i_chest1.png"
+}
+images {
+  image: "/art/ui/icons/i_chest2.png"
+}
+images {
+  image: "/art/ui/icons/i_chest3.png"
+}
+images {
+  image: "/art/ui/icons/i_chest4.png"
+}
+images {
+  image: "/art/ui/icons/i_clock.png"
+}
+images {
+  image: "/art/ui/icons/i_crown.png"
+}
+images {
+  image: "/art/ui/icons/i_fist.png"
+}
+images {
+  image: "/art/ui/icons/i_flag.png"
+}
+images {
+  image: "/art/ui/icons/i_gem.png"
+}
+images {
+  image: "/art/ui/icons/i_gem2.png"
+}
+images {
+  image: "/art/ui/icons/i_gem3.png"
+}
+images {
+  image: "/art/ui/icons/i_gift.png"
+}
+images {
+  image: "/art/ui/icons/i_globe.png"
+}
+images {
+  image: "/art/ui/icons/i_gold.png"
+}
+images {
+  image: "/art/ui/icons/i_gold2.png"
+}
+images {
+  image: "/art/ui/icons/i_gold3.png"
+}
+images {
+  image: "/art/ui/icons/i_heart.png"
+}
+images {
+  image: "/art/ui/icons/i_helmet.png"
+}
+images {
+  image: "/art/ui/icons/i_lg1.png"
+}
+images {
+  image: "/art/ui/icons/i_lg2.png"
+}
+images {
+  image: "/art/ui/icons/i_lg3.png"
+}
+images {
+  image: "/art/ui/icons/i_lg4.png"
+}
+images {
+  image: "/art/ui/icons/i_lg5.png"
+}
+images {
+  image: "/art/ui/icons/i_lg6.png"
+}
+images {
+  image: "/art/ui/icons/i_open1.png"
+}
+images {
+  image: "/art/ui/icons/i_open2.png"
+}
+images {
+  image: "/art/ui/icons/i_open3.png"
+}
+images {
+  image: "/art/ui/icons/i_open4.png"
+}
+images {
+  image: "/art/ui/icons/i_scroll.png"
+}
+images {
+  image: "/art/ui/icons/i_star.png"
+}
+images {
+  image: "/art/ui/icons/i_swords.png"
+}
+images {
+  image: "/art/ui/icons/i_ticket.png"
+}
+images {
+  image: "/art/ui/icons/i_tower.png"
+}
+images {
+  image: "/art/ui/icons/i_trophy.png"
+}
+margin: 0
+extrude_borders: 2
+inner_padding: 1

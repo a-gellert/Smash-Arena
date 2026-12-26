@@ -1,0 +1,6 @@
+name: "p_dragon"
+instances {
+  id: "a"
+  prototype: "/app/packs/dragon.go"
+}
+scale_along_z: 0

@@ -1,0 +1,6 @@
+name: "p_storm"
+instances {
+  id: "a"
+  prototype: "/app/packs/storm.go"
+}
+scale_along_z: 0

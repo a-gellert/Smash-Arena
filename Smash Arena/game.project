@@ -1,11 +1,13 @@
 [bootstrap]
-main_collection = /main/main.collectionc
-render = /rendercam/rendercam.renderc
+main_collection = /app/main.collectionc
+render = /app/game.renderc
 
 [script]
 shared_state = 1
 
 [display]
+vsync = 1
+samples = 4
 width = 780
 height = 1560
 high_dpi = 1
@@ -19,12 +21,12 @@ scale = 0.01
 debug = 0
 
 [html5]
-scale_mode = no_scale
+wasm_streaming = 1
+scale_mode = stretch
 show_made_with_defold = 0
 show_console_banner = 0
 show_fullscreen_button = 0
-htmlfile = /res/web/engine_template.html
-cssfile = /builtins/manifests/web/dark_theme.css
+htmlfile = /webres/web/engine_template.html
 
 [render]
 clear_color_red = 0.243
@@ -33,10 +35,11 @@ clear_color_blue = 1.0
 clear_color_alpha = 1.0
 
 [project]
+custom_resources = /art/arenas,/art/photos
 title = Smash Arena
-bundle_resources = /res
+bundle_resources = /webres
 compress_archive = 1
-version = 1.01
+version = 2.0.0
 dependencies#0 = https://github.com/Insality/defold-event/archive/refs/tags/14.zip
 dependencies#1 = https://github.com/Insality/druid/archive/refs/tags/1.2.1.zip
 dependencies#2 = https://github.com/Playgama/bridge-defold/archive/refs/tags/v2.2.0.zip
@@ -50,10 +53,12 @@ environment = production
 log_level = info
 
 [sound]
+max_sound_buffers = 32
+max_component_count = 96
 gain = 1.0
-max_sound_data = 16
-max_sound_instances = 128
-max_sound_sources = 16
+max_sound_data = 96
+max_sound_instances = 48
+max_sound_sources = 24
 
 [android]
 version_code = 30
@@ -99,3 +104,38 @@ enable_verbose_log = 0
 appid = 1420790806822438
 clienttoken = e572f8660711fef1986c36a8bbc75b65
 
+[input]
+game_binding = /app/game.input_bindingc
+
+[engine]
+max_time_step = 0.1
+
+[graphics]
+texture_profiles = /art/game.texture_profiles
+default_texture_mag_filter = linear
+default_texture_min_filter = linear
+
+[collection]
+max_instances = 1024
+
+[model]
+max_count = 512
+
+[mesh]
+max_count = 8
+
+[particle_fx]
+max_particle_count = 3072
+max_emitter_count = 900
+max_count = 1400
+
+[factory]
+max_count = 160
+
+[gui]
+max_particlefx_count = 0
+max_animation_count = 1024
+max_count = 4
+
+[native_extension]
+app_manifest = /app/game.appmanifest

@@ -1,0 +1,325 @@
+{
+  "$schema": "https://bridge.playgama.com/v2/stable/schema.json",
+  "sendAnalyticsEvents": true,
+  "disableLoadingLogo": true,
+  "device": {
+    "useBuiltInOrientationPopup": false,
+    "supportedOrientations": [
+      "portrait",
+      "landscape"
+    ]
+  },
+  "platforms": {
+    "yandex": {
+      "useSignedData": false
+    },
+    "crazy_games": {
+      "isSandbox": false,
+      "useUserToken": false
+    },
+    "game_distribution": {
+      "gameId": ""
+    }
+  },
+  "advertisement": {
+    "useBuiltInErrorPopup": false,
+    "minimumDelayBetweenInterstitial": 60,
+    "interstitial": {
+      "preloadOnStart": "after_battle",
+      "placements": [
+        {
+          "id": "after_battle"
+        }
+      ]
+    },
+    "rewarded": {
+      "preloadOnStart": "chest",
+      "placements": [
+        {
+          "id": "chest"
+        },
+        {
+          "id": "revive"
+        },
+        {
+          "id": "gold_x3"
+        },
+        {
+          "id": "card"
+        }
+      ]
+    },
+    "banner": {
+      "placements": [
+        {
+          "id": "menu"
+        }
+      ]
+    }
+  },
+  "leaderboards": [
+    {
+      "id": "league",
+      "isMain": true,
+      "yandex": "league"
+    },
+    {
+      "id": "trophies",
+      "yandex": "trophies"
+    }
+  ],
+  "payments": [
+    {
+      "id": "starter",
+      "yandex": {
+        "id": "starter"
+      },
+      "playgama": {
+        "amount": 0.99
+      }
+    },
+    {
+      "id": "noads",
+      "yandex": {
+        "id": "noads"
+      },
+      "playgama": {
+        "amount": 1.99
+      }
+    },
+    {
+      "id": "pass",
+      "yandex": {
+        "id": "pass"
+      },
+      "playgama": {
+        "amount": 2.49
+      }
+    },
+    {
+      "id": "legend",
+      "yandex": {
+        "id": "legend"
+      },
+      "playgama": {
+        "amount": 4.99
+      }
+    },
+    {
+      "id": "gems_s",
+      "yandex": {
+        "id": "gems_s"
+      },
+      "playgama": {
+        "amount": 0.79
+      }
+    },
+    {
+      "id": "gems_m",
+      "yandex": {
+        "id": "gems_m"
+      },
+      "playgama": {
+        "amount": 2.49
+      }
+    },
+    {
+      "id": "gems_l",
+      "yandex": {
+        "id": "gems_l"
+      },
+      "playgama": {
+        "amount": 7.49
+      }
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first_win",
+      "name": "First win"
+    },
+    {
+      "id": "win_25",
+      "name": "25 wins"
+    },
+    {
+      "id": "win_100",
+      "name": "100 wins"
+    },
+    {
+      "id": "ko_50",
+      "name": "50 knockouts"
+    },
+    {
+      "id": "ko_500",
+      "name": "500 knockouts"
+    },
+    {
+      "id": "smash_10",
+      "name": "10 SMASH hits"
+    },
+    {
+      "id": "smash_100",
+      "name": "100 SMASH hits"
+    },
+    {
+      "id": "combo_5",
+      "name": "Combo x5"
+    },
+    {
+      "id": "combo_9",
+      "name": "Combo x9"
+    },
+    {
+      "id": "clean",
+      "name": "Win without losses"
+    },
+    {
+      "id": "comeback",
+      "name": "Win with the last hero"
+    },
+    {
+      "id": "heroes_10",
+      "name": "10 heroes"
+    },
+    {
+      "id": "heroes_20",
+      "name": "20 heroes"
+    },
+    {
+      "id": "heroes_36",
+      "name": "All 36 heroes"
+    },
+    {
+      "id": "level_5",
+      "name": "A level 5 hero"
+    },
+    {
+      "id": "level_10",
+      "name": "A level 10 hero"
+    },
+    {
+      "id": "tower_10",
+      "name": "10 tower floors"
+    },
+    {
+      "id": "tower_40",
+      "name": "40 tower floors"
+    },
+    {
+      "id": "arena_6",
+      "name": "Reach Pirate Deck"
+    },
+    {
+      "id": "arena_12",
+      "name": "Reach Neon Pinball"
+    },
+    {
+      "id": "league_3",
+      "name": "Silver League"
+    },
+    {
+      "id": "league_6",
+      "name": "Champions League"
+    }
+  ],
+  "dailyRewards": {
+    "rewards": [
+      "gems_2",
+      "gold_50",
+      "gems_2",
+      "gold_80",
+      "gems_3",
+      "gold_120",
+      "gems_5"
+    ],
+    "cycle": true,
+    "resetOnMiss": false
+  },
+  "tasks": [
+    {
+      "id": "career",
+      "type": "permanent",
+      "items": [
+        {
+          "id": "career_battles",
+          "targets": [
+            {
+              "id": "battle",
+              "amount": 50
+            }
+          ],
+          "rewards": [
+            {
+              "id": "gems",
+              "amount": 30
+            }
+          ]
+        },
+        {
+          "id": "career_wins",
+          "targets": [
+            {
+              "id": "win",
+              "amount": 60
+            }
+          ],
+          "rewards": [
+            {
+              "id": "gems",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "id": "career_ko",
+          "targets": [
+            {
+              "id": "ko",
+              "amount": 300
+            }
+          ],
+          "rewards": [
+            {
+              "id": "gems",
+              "amount": 50
+            }
+          ]
+        },
+        {
+          "id": "career_chests",
+          "targets": [
+            {
+              "id": "chest",
+              "amount": 40
+            }
+          ],
+          "rewards": [
+            {
+              "id": "gems",
+              "amount": 40
+            }
+          ]
+        },
+        {
+          "id": "career_upgrades",
+          "targets": [
+            {
+              "id": "upgrade",
+              "amount": 40
+            }
+          ],
+          "rewards": [
+            {
+              "id": "gems",
+              "amount": 40
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "crossPromo": {
+    "source": "platform"
+  }
+}

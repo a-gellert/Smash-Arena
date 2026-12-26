@@ -1,0 +1,6 @@
+name: "p_space"
+instances {
+  id: "a"
+  prototype: "/app/packs/space.go"
+}
+scale_along_z: 0

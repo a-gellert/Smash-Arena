@@ -1,0 +1,6 @@
+name: "p_neon"
+instances {
+  id: "a"
+  prototype: "/app/packs/neon.go"
+}
+scale_along_z: 0

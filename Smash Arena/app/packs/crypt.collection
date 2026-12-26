@@ -1,0 +1,6 @@
+name: "p_crypt"
+instances {
+  id: "a"
+  prototype: "/app/packs/crypt.go"
+}
+scale_along_z: 0

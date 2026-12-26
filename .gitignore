@@ -1,1 +1,5 @@
 Smash Arena/1k.txt
+
+/dist
+/*.zip
+__pycache__/

@@ -1,0 +1,6 @@
+name: "p_training"
+instances {
+  id: "a"
+  prototype: "/app/packs/training.go"
+}
+scale_along_z: 0

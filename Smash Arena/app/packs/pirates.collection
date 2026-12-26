@@ -1,0 +1,6 @@
+name: "p_pirates"
+instances {
+  id: "a"
+  prototype: "/app/packs/pirates.go"
+}
+scale_along_z: 0

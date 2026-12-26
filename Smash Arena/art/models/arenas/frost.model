@@ -1,0 +1,6 @@
+mesh: "/art/models/arenas/frost.glb"
+name: "{{NAME}}"
+materials {
+  name: "default"
+  material: "/art/materials/solid.material"
+}

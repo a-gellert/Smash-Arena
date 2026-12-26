@@ -1,0 +1,15 @@
+-- views of the arenas on the sheet
+return { w = 1536, h = 672, cw = 384, ch = 224,
+	training = { 0, 0 },
+	forest = { 384, 0 },
+	crypt = { 768, 0 },
+	dragon = { 1152, 0 },
+	frost = { 0, 224 },
+	pirates = { 384, 224 },
+	factory = { 768, 224 },
+	candy = { 1152, 224 },
+	desert = { 0, 448 },
+	storm = { 384, 448 },
+	space = { 768, 448 },
+	neon = { 1152, 448 },
+}

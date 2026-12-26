@@ -1,0 +1,6 @@
+name: "p_frost"
+instances {
+  id: "a"
+  prototype: "/app/packs/frost.go"
+}
+scale_along_z: 0

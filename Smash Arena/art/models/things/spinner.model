@@ -1,0 +1,6 @@
+mesh: "/art/models/things/spinner.glb"
+name: "{{NAME}}"
+materials {
+  name: "default"
+  material: "/art/materials/thing.material"
+}
