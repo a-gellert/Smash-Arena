@@ -88,8 +88,12 @@ A.hunter = { stop = function(B, u) cast(B, u) B:drop({ k = "trap", x = u.x, y = 
 
 A.slime = { death = function(B, u)
 	if u.mini then return end
+	-- whoever has died in a fall comes apart at home, and home is where the little ones come back to
+	local x, y = u.x, u.y
+	if u.away then x, y = u.hx, u.hy end
 	for s = -1, 1, 2 do
-		local v = B:add_unit(u.team, { id = u.id, level = u.level, k = u.a, katk = 0.6, size = 0.72, mini = true }, u.x + s * 0.75, u.y, u.slot)
+		local v = B:add_unit(u.team, { id = u.id, level = u.level, k = u.a, katk = 0.6, size = 0.72, mini = true }, x + s * 0.75, y, u.slot)
+		v.hx, v.hy = u.hx + s * 0.75, u.hy
 		v.vx, v.vy, v.move = s * 7, u.team == 1 and -3 or 3, true
 		B:emit({ e = "spawn", u = v.n, by = u.n })
 	end
@@ -177,7 +181,7 @@ A.necromancer = { ally_died = function(B, u, v)
 	B:after(0.5, function(C, n, m)
 		local a, d = C.units[n], C.units[m]
 		if not a.alive then return end
-		local s = C:add_unit(d.team, { id = d.id, level = d.level, k = a.a, katk = 0.7, size = 0.85, mini = true, skin = "bones" }, d.x, d.y, d.slot)
+		local s = C:add_unit(d.team, { id = d.id, level = d.level, k = a.a, katk = 0.7, size = 0.85, mini = true, skin = "bones" }, d.fell and d.hx or d.x, d.fell and d.hy or d.y, d.slot)
 		s.hx, s.hy = d.hx, d.hy
 		C:walls_of(s)
 		C:emit({ e = "spawn", u = s.n, by = a.n, k = "bones" })
@@ -191,7 +195,7 @@ A.magnet = { stop = function(B, u)
 		local dx, dy = u.x - v.x, u.y - v.y
 		local d = sqrt(dx * dx + dy * dy)
 		if d < u.b and d > 0.1 then
-			B:push(v, dx / d, dy / d, 6 + d * 1.1)
+			B:push(v, dx / d, dy / d, 5 + d * 0.8)
 			B:damage(v, hurt_n(u), u, "pull")
 		end
 	end)

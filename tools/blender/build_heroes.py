@@ -48,9 +48,9 @@ def main():
     for name, fn in LIST:
         if only and name not in only:
             continue
-        a = packs[name] = fn().pack()
+        a = packs[name] = tidy(fn().pack())
         if "dry" not in opt:
-            write_glb(os.path.join(ART, name + ".glb"), [(name, a)], step=1 / 1024)
+            write_glb(os.path.join(ART, name + ".glb"), [(name, a)], step=1 / 512)
             model_file(os.path.join(ART, name + ".model"), "/art/models/heroes/%s.glb" % name, "/art/materials/hero.material")
         print("MODEL %s: %d verts, %d tris" % (name, len(a["pos"]), len(a["tri"])), flush=True)
     if "preview" in opt:

@@ -67,7 +67,8 @@ function E.hit(e)
 	end
 	fx.play("slash", e.x, e.y, h + 0.1, 0.55 + 0.4 * k, v4(c.x * 0.5 + 0.5, c.y * 0.5 + 0.5, c.z * 0.5 + 0.5, 0.9))
 	fx.glow(e.x, e.y, 2.4 + 2 * k, c, 0.22)
-	G.stop_time(e.smash and 0.13 or e.big and 0.085 or 0.03 + 0.03 * k)
+	-- the first blows of a shot are heavy, a long row of them must not hold the time
+	G.stop_time((e.smash and 0.13 or e.big and 0.085 or 0.03 + 0.03 * k) * max(0.15, min(1, 1.45 - 0.15 * e.combo)))
 	cam.shake(0.22 + 0.40 * k + (e.smash and 0.3 or 0))
 	cam.punch(0.35 + 0.65 * k)
 	snd(e.big and "hit_big" or "hit", 0.92 + 0.05 * min(8, e.combo), 0.55 + 0.45 * k)

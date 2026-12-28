@@ -95,6 +95,52 @@ if not ... then
 		end
 		ok(B.phase == "over", a.id .. ": no end after the second chance")
 	end
+	-- a shot comes to rest: no endless knocks between two heroes, bumpers or spinners, nobody falls off again and again
+	for i, a in ipairs(A.list) do
+		local r, long, fell, blows = R.new(i * 77), 0, 0, 0
+		for g = 1, 14 do
+			local B = Battle.new({ arena = a.id, seed = g, teams = { deck(r, 4, 5), deck(r, 4, 5) }, first = g % 2 + 1 })
+			B:begin()
+			for _ = 1, 14 do
+				if B.phase ~= "aim" then break end
+				local an = r:range(-3.1416, 3.1416)
+				B:drain()
+				B:shoot(math.cos(an), math.sin(an), r:range(0.7, 1), r:chance(0.5))
+				local steps, falls, pairs_ = 0, {}, {}
+				while B.phase == "roll" and steps < 6000 do steps = steps + 1 B:frame() end
+				for _, e in ipairs(B:drain()) do
+					if e.e == "fall" then falls[e.u] = (falls[e.u] or 0) + 1 fell = math.max(fell, falls[e.u])
+					elseif e.e == "hit" then local k = e.u .. ":" .. e.v pairs_[k] = (pairs_[k] or 0) + 1 blows = math.max(blows, pairs_[k]) end
+				end
+				long = math.max(long, steps / 120)
+			end
+		end
+		ok(long <= 9.5, ("%s: a shot rolls for %.1f s"):format(a.id, long))
+		ok(fell <= 3, a.id .. ": a hero fell off " .. fell .. " times in one shot")
+		ok(blows <= 8, a.id .. ": one hero hit another " .. blows .. " times in one shot")
+		if os.getenv("SHOTS") then print(("  %-9s longest shot %.1f s, falls %d, blows %d"):format(a.id, long, fell, blows)) end
+	end
+	-- both sides are equal: the same squads, random shots; a blow does not depend on whose number is smaller
+	local hits, wins, all = { 0, 0 }, 0, 0
+	for i, a in ipairs(A.list) do
+		local r = R.new(i * 131)
+		for g = 1, 24 do
+			local d1 = deck(r, 4, 3)
+			local d2 = {}
+			for k, h in ipairs(d1) do d2[k] = { id = h.id, level = h.level } end
+			local B = Battle.new({ arena = a.id, seed = r:int(1, 1e6), teams = { d1, d2 }, first = g % 2 + 1 })
+			B:begin()
+			while B.phase == "aim" do
+				local an, t = r:range(-3.1416, 3.1416), B.team
+				B:shoot(math.cos(an), math.sin(an), r:range(0.6, 1), false) B:finish()
+				for _, e in ipairs(B:drain()) do if e.e == "hit" then hits[t] = hits[t] + 1 end end
+			end
+			all, wins = all + 1, wins + (B.winner == 1 and 1 or 0)
+		end
+	end
+	ok(math.abs(wins / all - 0.5) < 0.12, ("the first side wins %.0f%% of equal battles"):format(wins / all * 100))
+	ok(math.abs(hits[1] / hits[2] - 1) < 0.12, ("blows of the sides: %d and %d"):format(hits[1], hits[2]))
+	if os.getenv("SHOTS") then print(("  sides: the first wins %.0f%%, blows %d and %d"):format(wins / all * 100, hits[1], hits[2])) end
 	print(("%d checks, %d failed, %.1f s"):format(n, bad, os.clock() - t0))
 	os.exit(bad == 0 and 0 or 1)
 end

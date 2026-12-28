@@ -22,7 +22,7 @@ M.list = {
 		{ t = "bumper", x = 0, y = 0, r = 1.55, kick = 15, big = true },
 	} },
 	{ id = "forest", trophies = 100, walls = G.round_poly(6.1, 9.2, 24, 3.2, 0.5), things = {
-		{ t = "zone", kind = "heal", x = 0, y = 0, r = 1.9, k = 0.10 },
+		{ t = "zone", kind = "heal", x = 0, y = 0, r = 1.9, k = 0.07 },
 		{ t = "bumper", x = -2.6, y = 2.9, r = 0.95, kick = 12 }, { t = "bumper", x = 2.6, y = -2.9, r = 0.95, kick = 12 },
 		{ t = "bumper", x = 1.9, y = 4.4, r = 0.75, kick = 11 }, { t = "bumper", x = -1.9, y = -4.4, r = 0.75, kick = 11 },
 		{ t = "zone", kind = "mud", x = 4.0, y = 1.9, r = 1.5 }, { t = "zone", kind = "mud", x = -4.0, y = -1.9, r = 1.5 },
@@ -57,8 +57,8 @@ M.list = {
 	{ id = "candy", trophies = 1120, wall = { kind = "jelly", e = 1.22 }, walls = { -5.0, 0, -6.0, -3.6, -5.6, -7.2, -3.4, -9.2, 3.4, -9.2, 5.6, -7.2, 6.0, -3.6, 5.0, 0, 6.0, 3.6, 5.6, 7.2, 3.4, 9.2, -3.4, 9.2, -5.6, 7.2, -6.0, 3.6 }, things = {
 		{ t = "bumper", x = 0, y = 0, r = 1.15, kick = 9, donut = true },
 		{ t = "zone", kind = "mud", x = -2.9, y = 2.7, r = 1.45, caramel = true }, { t = "zone", kind = "mud", x = 2.9, y = -2.7, r = 1.45, caramel = true },
-		{ t = "block", x = 2.6, y = 2.6, r = 0.7, hp = 1, cake = 0.10 }, { t = "block", x = -2.6, y = -2.6, r = 0.7, hp = 1, cake = 0.10 },
-		{ t = "block", x = -4.35, y = 0, r = 0.7, hp = 1, cake = 0.10 }, { t = "block", x = 4.35, y = 0, r = 0.7, hp = 1, cake = 0.10 },
+		{ t = "block", x = 2.6, y = 2.6, r = 0.7, hp = 1, cake = 0.07 }, { t = "block", x = -2.6, y = -2.6, r = 0.7, hp = 1, cake = 0.07 },
+		{ t = "block", x = -4.35, y = 0, r = 0.7, hp = 1, cake = 0.07 }, { t = "block", x = 4.35, y = 0, r = 0.7, hp = 1, cake = 0.07 },
 	} },
 	{ id = "desert", trophies = 1360, walls = { -4.6, -2.0, -6.0, -3.4, -6.0, -7.6, -4.2, -9.2, 4.2, -9.2, 6.0, -7.6, 6.0, -3.4, 4.6, -2.0, 4.6, 2.0, 6.0, 3.4, 6.0, 7.6, 4.2, 9.2, -4.2, 9.2, -6.0, 7.6, -6.0, 3.4, -4.6, 2.0 }, things = {
 		{ t = "well", x = 0, y = 0, r = 3.9, g = 15, sand = true },

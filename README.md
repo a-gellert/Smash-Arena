@@ -45,6 +45,14 @@ python tools/build.py bridge --bench   # релизный движок с ком
 
 Модели, арены, портреты и обложки делает Blender 5.2 без окна по скриптам из `tools/blender`, иконки и интерфейс — `tools/gen_ui.js`. Готовые файлы уже в репозитории.
 
+Герой описан в `tools/blender/heroes_a.py`, `heroes_b.py` или `heroes_c.py`. Общие части (голова, руки, оружие, плащ) лежат в `figure.py`, приёмы лепки — в `sculpt.py`. Обновить героя и его портрет:
+
+```bash
+blender -b --factory-startup --python tools/blender/build_heroes.py -- viking --preview=dist/viking.png
+blender -b --factory-startup --python tools/blender/portraits.py -- viking
+blender -b --factory-startup --python tools/blender/portraits.py -- --join
+```
+
 ## Проверки
 
 ```bash
@@ -55,6 +63,8 @@ luajit tools/test_meta.lua        # экономика: месяц игры тр
 node tools/play.js dist/web/bridge_bench dist/shots              # сценарии в невидимом браузере
 node tools/play.js dist/web/bridge_bench dist/shots lessons      # один сценарий
 ```
+
+`test_battle.lua` следит и за тем, чтобы выстрел всегда заканчивался, а стороны были равны. С `SHOTS=1` он печатает самый долгий выстрел на каждой арене.
 
 Сила героев: `luajit tools/balance.lua <зерно> <секунды> [уровень] > часть.txt`, затем `luajit tools/balance.lua sum часть*.txt`.
 

@@ -59,7 +59,7 @@ for name, q in SHOTS.items():
     if "drum" in q:
         look.obj("drum", T.pack(T.bumper()), mats[R], mat(q["drum"][0], 0, q["drum"][1], 0, 1.25))
     for key, team, x, y, z, yaw, pitch, roll, s in q["crew"]:
-        look.obj(key, MAKE[key]().pack(), mats[team], mat(x, y, z, yaw, s, pitch, roll))
+        look.obj(key, MAKE[key]().pack(limit=99999), mats[team], mat(x, y, z, yaw, s, pitch, roll))
     look.camera(sc, q["eye"], q["at"], fov=q["fov"])
     look.render(sc, os.path.join(OUT, name + ".png"))
     print("COVER", name, flush=True)

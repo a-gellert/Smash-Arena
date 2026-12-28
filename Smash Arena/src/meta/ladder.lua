@@ -40,13 +40,13 @@ local function squad(rng, n, want, arena, roles)
 	return t, k
 end
 
---- 0.12 .. 0.95: how well the opponent aims. After two defeats in a row it gets easier, after victories harder.
+--- 0.04 .. 0.75: how well the opponent aims. After two defeats in a row it gets easier, after victories harder.
 function M.skill()
 	local d = P.data
-	local s = 0.10 + 0.72 * math.min(1, d.trophies / 2300) ^ 0.85
+	local s = 0.08 + 0.38 * math.min(1, d.trophies / 2300) ^ 0.9
 	s = s + math.min(4, d.streak) * 0.03 - math.min(3, d.bad) * 0.10
 	if d.battles < 5 then s = math.min(s, 0.10 + 0.02 * d.battles) end
-	return math.max(0.04, math.min(0.95, s))
+	return math.max(0.04, math.min(0.75, s))
 end
 
 --- Arena of the next battle: one of the open ones, the new ones more often, never the same twice.
@@ -65,7 +65,7 @@ function M.battle(seed)
 	local rng = R.new(seed)
 	local arena = M.next_arena(rng)
 	local me = mine()
-	local k = 0.90 + 0.10 * math.min(1, d.trophies / 1500) + math.min(4, d.streak) * 0.02 - math.min(3, d.bad) * 0.05
+	local k = 0.90 + 0.06 * math.min(1, d.trophies / 1500) + math.min(4, d.streak) * 0.02 - math.min(3, d.bad) * 0.05
 	if d.battles < 5 then k = 0.78 + 0.02 * d.battles end
 	local foe, hp = squad(rng, 4, power(me) * (k + rng:range(-0.04, 0.04)), math.max(1, P.arena()), true)
 	return { mode = "ladder", arena = arena, seed = seed, teams = { me, foe }, first = 1, skill = M.skill(), name = rng:int(1, M.NAMES), bonus = { {}, { hp = hp, atk = math.min(1.1, math.max(0.85, hp)) } }, cups = math.max(0, d.trophies + rng:int(-25, 25)) }
@@ -92,7 +92,7 @@ function M.floor(f)
 		local kk = math.max(1.6, want * 0.62 / H.power(h.id, lv))
 		t, hp = { { id = h.id, level = lv, k = kk, katk = 1.15, size = 1.42, boss = true }, helpers[1], helpers[2] }, k
 	else t, hp = squad(rng, 4, want, reach, true) end
-	return { mode = "tower", floor = f, boss = boss, arena = arena.id, seed = f * 31 + 7, teams = { mine(), t }, first = 1, skill = math.min(0.92, 0.10 + 0.016 * f), bonus = { {}, { hp = hp, atk = math.min(1.1, math.max(0.85, hp)) } } }
+	return { mode = "tower", floor = f, boss = boss, arena = arena.id, seed = f * 31 + 7, teams = { mine(), t }, first = 1, skill = math.min(0.70, 0.08 + 0.011 * f), bonus = { {}, { hp = hp, atk = math.min(1.1, math.max(0.85, hp)) } } }
 end
 
 function M.training(arena, seed)

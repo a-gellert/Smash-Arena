@@ -38,8 +38,21 @@ def shroom():
 def donut():
     r = 1.15
     t = torus((0, 0.42, 0), r * 0.62, r * 0.38, 34, 14, rgb("e8a455"), SKIN)
-    ic = torus((0, 0.45, 0), r * 0.62, r * 0.395, 34, 14, PK_, PAINT)
-    ic.f = [f for f in ic.f if ic.fc(f[0]).y > 0.52 + 0.09 * math.sin(math.atan2(ic.fc(f[0]).x, ic.fc(f[0]).z) * 7)]
+    n, m = 60, 9  # the icing runs down in drops
+    rows = []
+    for j in range(m + 1):
+        k = j / m * 2 - 1
+        row = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            lim = math.radians(82 + 13 * math.sin(a * 7 + 0.5 * (k > 0)) + 7 * math.sin(a * 4 + 1 + 2 * (k > 0)))
+            f = k * lim
+            q = r * (0.418 - 0.035 * abs(k) ** 6)
+            row.append(V(math.sin(a) * (r * 0.62 + math.sin(f) * q), 0.42 + math.cos(f) * q, math.cos(a) * (r * 0.62 + math.sin(f) * q)))
+        rows.append(row)
+    ic = loft(rows, PK_, PAINT, flip=False)
+    if ic.f and (lambda i: (ic.v[i[1]] - ic.v[i[0]]).cross(ic.v[i[2]] - ic.v[i[0]]).y)(ic.f[len(ic.f) // 2][0]) < 0:
+        ic.f = [turned_over(f) for f in ic.f]
     t += ic
     rnd = np.random.default_rng(3)
     for i in range(34):
@@ -170,12 +183,21 @@ def dragonhead():
     """Breathes along +X."""
     c, d = rgb("7a5a78"), rgb("4e3a50")
     g = rbox((0, 0.42, 0), (0.9, 0.84, 1.25), 0.16, d, SKIN)
-    h = ellipsoid((0.05, 0.98, 0), (0.60, 0.44, 0.52), 18, 11, c, SKIN) + rbox((0.55, 0.98, 0), (0.70, 0.26, 0.66), 0.11, c, SKIN) + rbox((0.48, 0.62, 0), (0.62, 0.16, 0.56), 0.06, c, SKIN) + ellipsoid((0.50, 0.80, 0), (0.34, 0.13, 0.25), 12, 7, rgb("ff8a1a"), GLOW)
+    m = ellipsoid((0.0, 0.98, 0), (0.56, 0.44, 0.52), 20, 12, c, SKIN) + rbox((0.55, 0.99, 0), (0.72, 0.25, 0.62), 0.11, c, SKIN) + ellipsoid((0.80, 1.06, 0), (0.20, 0.13, 0.30), 14, 9, c, SKIN)
     for s in (-1, 1):
-        h += ellipsoid((0.42, 1.20, s * 0.30), (0.12, 0.10, 0.10), 10, 7, rgb("ffd23a"), GLOW) + tube([(-0.10, 1.25, s * 0.30), (-0.45, 1.55, s * 0.46), (-0.50, 1.90, s * 0.40)], [0.15, 0.11, 0.015], 8, BONE, SKIN)
-        for x in (0.48, 0.66, 0.82):
-            h += cone((x, 0.88, s * 0.26), (x + 0.02, 0.70, s * 0.27), 0.055, 6, BONE, SKIN)
-        h += ellipsoid((0.86, 1.10, s * 0.16), (0.07, 0.055, 0.06), 8, 5, d, SKIN)
+        m += tube([(-0.10, 1.26, s * 0.26), (0.30, 1.30, s * 0.32), (0.56, 1.20, s * 0.26)], [0.10, 0.12, 0.05], 9, c, SKIN)  # brows
+        m += torus((0, 0, 0), 0.06, 0.035, 12, 6, d, SKIN).rot(rx=s * 40, rz=-50).move(0.93, 1.13, s * 0.16)
+    h = fuse(m, 900, 0.032, 2, 1) + fuse(rbox((0.46, 0.64, 0), (0.70, 0.16, 0.52), 0.075, c, SKIN) + ellipsoid((0.0, 0.70, 0), (0.34, 0.20, 0.44), 16, 9, c, SKIN), 300, 0.032, 2)
+    h += ellipsoid((0.46, 0.79, 0), (0.36, 0.09, 0.24), 14, 7, rgb("ff8a2a"), GLOW)
+    for s in (-1, 1):
+        h += ellipsoid((0.42, 1.17, s * 0.34), (0.13, 0.085, 0.085), 14, 8, rgb("ffd23a"), GLOW) + ellipsoid((0.47, 1.17, s * 0.405), (0.030, 0.075, 0.03), 9, 6, INK, SKIN)
+        h += horn(1, [(-0.12, 1.24, s * 0.26), (-0.42, 1.50, s * 0.46), (-0.56, 1.78, s * 0.46), (-0.44, 2.02, s * 0.36)], 0.15, BONE, GOLD)
+        for x, L in ((0.42, 0.14), (0.58, 0.17), (0.74, 0.20), (0.88, 0.17)):
+            h += cone((x, 0.89, s * 0.25), (x + 0.02, 0.89 - L, s * 0.26), 0.050, 7, BONE, SKIN)
+        for x in (0.50, 0.68):
+            h += cone((x, 0.70, s * 0.20), (x, 0.84, s * 0.21), 0.042, 7, BONE, SKIN)
+    for i in range(4):
+        h += cone((-0.02 - i * 0.14, 1.36 - i * 0.09, 0), (-0.14 - i * 0.16, 1.60 - i * 0.13, 0), 0.09, 7, d, SKIN)
     return [(g, 0, (0, 0, 0)), (h, 2, (0, 0.8, 0))]
 
 
@@ -322,7 +344,7 @@ def chest(kind):
         for s in (-1, 1):
             g += tube([(s * 1.0, 0.36, 0), (s * 1.26, 0.55, 0), (s * 1.30, 0.86, 0.0)], [0.11, 0.09, 0.015], 8, GOLD, METAL)
     lid = Geo()
-    n = 9
+    n = 14
     prof = [(math.cos(math.pi * i / (n - 1)) * d, math.sin(math.pi * i / (n - 1)) * 0.46) for i in range(n)]
     def arch(x0, x1, k0, k1, c, cd): # a bent board: the lid is hollow
         q = Geo()

@@ -23,7 +23,7 @@ HER = [(int(i), k, int(r)) for i, k, r in re.findall(r'id = (\d+), key = "(\w+)"
 
 
 def shoot(name, fn):
-    a = fn().pack()
+    a = fn().pack(limit=99999)  # a picture needs no saving of triangles
     sc = look.scene(CW * 2, CH * 2, 48, transparent=True, sun=(-0.6, 0.7, 0.75), power=3.4)
     m = look.material(rgb("3a8cff"), rgb("d89a50"))
     look.obj(name, a, m, mat(0, 0, 0, 14))

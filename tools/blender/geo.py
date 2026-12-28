@@ -44,6 +44,12 @@ def clamp(v, a=0.0, b=1.0):
     return a if v < a else b if v > b else v
 
 
+def turned_over(f):
+    """A face seen from the other side; a colour may be a list, one for every corner."""
+    idx, c, k = f
+    return tuple(reversed(idx)), c[::-1] if isinstance(c, list) else c, k
+
+
 class Geo:
     def __init__(self):
         self.v = []   # Vector
@@ -95,8 +101,7 @@ class Geo:
             if vol < 0 and sum(1 for n in edges.values() if n != 2) <= len(edges) * 0.12:
                 turned += 1
                 for k in ks:
-                    idx, c, q = self.f[k]
-                    self.f[k] = (tuple(reversed(idx)), c, q)
+                    self.f[k] = turned_over(self.f[k])
         if turned and name:
             print("  turned over: %s x%d of %d" % (name, turned, len(groups)))
         return self
@@ -104,7 +109,7 @@ class Geo:
     def xform(self, m):
         self.v = [m @ v for v in self.v]
         if m.determinant() < 0:
-            self.f = [(tuple(reversed(idx)), c, k) for idx, c, k in self.f]
+            self.f = [turned_over(f) for f in self.f]
         return self
 
     def move(self, x=0.0, y=0.0, z=0.0):
@@ -386,7 +391,8 @@ def bake_ao(g, dist=0.3, strength=0.6, ground=0.0):
 
 # ======================================================================= ARRAYS
 def arrays(g, sharp=50.0, ao=None, extra=None):
-    """Geo -> split vertices: pos, nrm, col (rgb + code / 7), tri and, with extra(v), two numbers per vertex."""
+    """Geo -> split vertices: pos, nrm, col (rgb + code / 7), tri and, with extra(v), two numbers per vertex.
+    ao: a list of multipliers or a function (vertex, colour, code) -> colour."""
     cs = math.cos(math.radians(sharp))
     fn = []
     inc = [[] for _ in g.v]
@@ -415,7 +421,11 @@ def arrays(g, sharp=50.0, ao=None, extra=None):
             if j is None:
                 j = keys[key] = len(pos)
                 v = g.v[vi]
-                a = 1.0 if (ao is None or code == GLOW) else ao[vi]
+                a = 1.0
+                if callable(ao):
+                    cc = ao(vi, cc, code)
+                elif ao is not None and code != GLOW:
+                    a = ao[vi]
                 pos.append((v.x, v.y, v.z))
                 nrm.append((m.x, m.y, m.z))
                 col.append((cc[0] * a, cc[1] * a, cc[2] * a, code / 7.0))
@@ -516,6 +526,27 @@ def pack(m, step):
     new[order] = np.arange(len(order))
     src = first[order]
     return dict(pos=pos[src] * step, uv=uv[src] / 512, col=col[src] / 255, tri=new[flat].reshape(-1, 3))
+
+
+def tidy(m, step=1 / 512, nstep=1 / 48, cstep=3):
+    """Figures: rounded numbers, equal points glued, points in the order of use: the archive gets smaller, the eye sees no difference."""
+    pos = np.round(m["pos"] / step).astype(np.int64)
+    nr = m["nrm"] / np.maximum(np.linalg.norm(m["nrm"], axis=1, keepdims=True), 1e-9)
+    nr = np.round(nr / nstep).astype(np.int64)
+    col = np.minimum(255, np.round(np.clip(m["col"], 0, 1) * 255 / cstep).astype(np.int64) * cstep)
+    col[:, 3] = np.round(np.clip(m["col"][:, 3], 0, 1) * 255).astype(np.int64)
+    uv = np.round(np.concatenate([m["uv"], m["uv1"]], 1) * 4096).astype(np.int64)
+    _, first, inv = np.unique(np.concatenate([pos, nr, col, uv], 1), axis=0, return_index=True, return_inverse=True)
+    tri = inv.reshape(-1)[np.asarray(m["tri"]).reshape(-1)].reshape(-1, 3)
+    tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])]
+    flat = tri.reshape(-1)
+    _, at = np.unique(flat, return_index=True)
+    order = flat[np.sort(at)]
+    new = np.zeros(len(first), np.int64)
+    new[order] = np.arange(len(order))
+    src = first[order]
+    return dict(pos=(pos[src] * step).astype(np.float32), nrm=(nr[src] * nstep).astype(np.float32), col=(col[src] / 255).astype(np.float32),
+                uv=m["uv"][src], uv1=m["uv1"][src], tri=new[flat].reshape(-1, 3))
 
 
 def write_glb(path, meshes, step=1 / 256):

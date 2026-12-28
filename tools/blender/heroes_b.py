@@ -10,20 +10,20 @@ def boxer():
     f.add(1, lathe([(0.40, 0.71), (0.435, 0.72), (0.435, 0.80), (0.40, 0.81)], 20, WHT, SKIN, 1.06, 0.86))
     f.arms(DARKSKIN, DARKSKIN, right=(-0.44, 1.06, 0.52), left=(0.54, 0.94, 0.50), r=0.13)
     for s, p in ((-1, (-0.42, 1.08, 0.60)), (1, (0.54, 0.96, 0.58))):
-        g = ball(p, (0.235, 0.225, 0.25), rd, SKIN, 18, 11, 2.3)
-        g += ball((p[0] - s * 0.17, p[1] + 0.06, p[2] + 0.02), (0.09, 0.12, 0.11), rd, SKIN, 10, 7)
-        g += torus((p[0], p[1] - 0.03, p[2] - 0.22), 0.14, 0.055, 14, 6, WHT, SKIN)
+        g = fuse(ball(p, (0.235, 0.225, 0.25), rd, SKIN, 20, 12, 2.3) + ball((p[0], p[1] + 0.02, p[2] + 0.07), (0.225, 0.20, 0.20), rd, SKIN, 18, 11, 2.4) + tube([(p[0] - s * 0.13, p[1] - 0.02, p[2] - 0.10), (p[0] - s * 0.21, p[1] + 0.05, p[2] + 0.02), (p[0] - s * 0.15, p[1] + 0.09, p[2] + 0.15)], [0.09, 0.10, 0.075], 10, rd, SKIN), 460, 0.030, 2, 0)
+        g += torus((p[0], p[1] - 0.03, p[2] - 0.22), 0.14, 0.055, 18, 6, WHT, SKIN)
+        for k in range(3):
+            g += tube([(p[0] - 0.05, p[1] + 0.205 - k * 0.012, p[2] - 0.10 + k * 0.07), (p[0] + 0.05, p[1] + 0.205 - k * 0.012, p[2] - 0.07 + k * 0.07)], 0.014, 5, WHT, SKIN)
         f.add(3 if s < 0 else 4, g)
     f.head(DARKSKIN, chin=0.9)
     h = eyes(iris=rgb("3a2414"), r=0.105) + brows(INK, tilt=22, r=0.042, y=0.18) + nose(rgb("86502f"), 0.085) + mouth(0.24, -0.21, 0.44, teeth=True)
-    c = ellipsoid((0, 0.03, -0.03), (0.555, 0.53, 0.53), 24, 13, rd, SKIN, -50, 90)
-    c.f = [q for q in c.f if not (c.fc(q[0]).z > 0.10 and abs(c.fc(q[0]).x) < 0.36 and c.fc(q[0]).y < 0.24)]
-    h += c + torus((0, 0.26, -0.01), 0.50, 0.085, 24, 7, rd, SKIN, 1.0, 0.98)
-    h += rbox((0, 0.27, 0.50), (0.30, 0.10, 0.05), 0.02, WHT, SKIN)
+    h += shell((0, 0.02, -0.03), (0.560, 0.535, 0.535), rd, SKIN, 50, 27, 108, 0.05, INK, (0.040, shade(rd, 0.72), SKIN), square=3.0)
+    h += torus((0, 0.27, -0.01), 0.515, 0.070, 30, 7, rd, SKIN, 1.0, 0.98) + crest(0.02, -0.03, (0, 0.545, 0.54), 0.045, -48, 100, WHT, SKIN)
+    h += rbox((0, 0.27, 0.560), (0.30, 0.10, 0.05), 0.02, WHT, SKIN) + star5(0.045, 0.012, rd, SKIN).move(0, 0.27, 0.588)
     for s in (-1, 1):
         h += ball((s * 0.40, -0.12, 0.24), (0.13, 0.19, 0.15), rd, SKIN, 12, 8)
     f.h(h)
-    f.add(1, lathe([(0.0, -0.03), (0.13, -0.03), (0.13, 0.03), (0.0, 0.03)], 14, GOLD, METAL).rot(rx=90).move(0, 0.76, 0.38))
+    f.add(1, lathe([(0.0, -0.03), (0.15, -0.03), (0.165, 0.0), (0.15, 0.03), (0.12, 0.03), (0.115, 0.015), (0.0, 0.015)], 22, GOLD, METAL).rot(rx=90).move(0, 0.76, 0.385) + star5(0.09, 0.016, rd, GLASS).move(0, 0.76, 0.405))
     return f
 
 
@@ -49,7 +49,7 @@ def cactus():
             a += cone((s * 0.84, y, 0.18), (s * 0.95, y + 0.02, 0.22), 0.022, 5, WHT, SKIN)
         f.add(3 if s < 0 else 4, a)
     f.add(4, ball((0.74, 1.38, 0.14), 0.07, pk, SKIN, 10, 7))
-    f.h(ribbed((0, 0.0, 0), 0.51, 1.02, 11))
+    f.h(ribbed((0, -0.035, 0), 0.51, 0.95, 11))
     h = eyes(iris=rgb("5a2f14"), r=0.12, z=0.42) + brows(dk, tilt=18, y=0.21, z=0.45) + mouth(0.26, -0.18, 0.485, c=rgb("1d5a2a"), drop=0.06, r=0.022)
     for s in (-1, 1):
         h += ball((s * 0.33, -0.10, 0.40), (0.075, 0.05, 0.04), rgb("ff9a8a"), SKIN, 9, 5)
@@ -87,15 +87,14 @@ def cook():
     f.add(4, p.rot(ry=140, rx=16).move(0.72, 0.86, 0.62))
     f.head(SKN, chin=1.1)
     h = eyes(iris=rgb("6a4020"), r=0.11) + brows(rgb("4a2c18"), tilt=-8, r=0.045) + nose(rgb("ff9a78"), 0.095) + moustache(rgb("4a2c18"), 0.36, up=0.12, r=0.08) + mouth(0.18, -0.27, 0.40, c=rgb("8a2a34"))
-    for s in (-1, 1):
-        h += ball((s * 0.33, -0.10, 0.34), (0.095, 0.07, 0.06), rgb("ff9a8a"), SKIN, 10, 6)
-    h += lathe([(0.0, 0.26), (0.44, 0.26), (0.46, 0.30), (0.45, 0.50), (0.0, 0.52)], 22, WHT, SKIN, 1.0, 0.96)
+    h += hair_cap(rgb("4a2c18"), 0.515, 52, tris=520, hat=0.24)
+    h += lathe([(0.0, 0.26), (0.44, 0.26), (0.475, 0.27), (0.48, 0.31), (0.465, 0.33), (0.455, 0.50), (0.0, 0.52)], 26, WHT, SKIN, 1.0, 0.96)
     f.h(h)
     q = ball((0, 0.66, 0), (0.44, 0.22, 0.42), WHT, SKIN, 18, 9)
     for i in range(6):
         a = math.radians(i * 60 + 10)
         q += ball((math.sin(a) * 0.32, 0.66 + 0.02 * (i % 2), math.cos(a) * 0.30), (0.24, 0.20, 0.24), WHT, SKIN, 12, 8)
-    f.spring(q + ball((0.05, 0.80, 0), (0.26, 0.16, 0.26), WHT, SKIN, 12, 7), (0, 0.5, 0))
+    f.spring(fuse(q + ball((0.05, 0.80, 0), (0.26, 0.16, 0.26), WHT, SKIN, 12, 7), 800, 0.030, 2, 0), (0, 0.5, 0))
     return f
 
 
@@ -124,11 +123,11 @@ def beekeeper():
     f.add(3, net.rot(rx=10, rz=14).move(-0.58, 0.84, 0.38))
     f.head(SKN)
     h = eyes(iris=rgb("5a8f2a")) + brows(rgb("b8702a"), tilt=-6) + nose(SKN2) + mouth(0.24, drop=0.06)
-    h += hair_cap(rgb("c87a2a"), 0.525, 26)
+    h += hair_cap(rgb("c87a2a"), 0.525, 46, hat=0.20)
     # hat with a rolled up veil
     q = lathe([(0.0, 0.24), (0.55, 0.20), (0.70, 0.24), (0.72, 0.28), (0.56, 0.29), (0.40, 0.31), (0.37, 0.52), (0.26, 0.60), (0.0, 0.61)], 28, yl, SKIN)
     q += torus((0, 0.35, 0), 0.405, 0.045, 24, 6, INK, SKIN) + torus((0, 0.19, -0.02), 0.56, 0.05, 26, 6, WHT, SKIN)
-    h += q.rot(rx=-20, pivot=(0, 0.2, 0)).move(0, 0.05, -0.05)
+    h += q.rot(rx=-14, pivot=(0, 0.2, 0)).move(0, 0.06, -0.04)
     b = ellipsoid((0, 0.0, -0.06), (0.60, 0.56, 0.58), 22, 9, WHT, GLASS, -62, 22)
     b.f = [q for q in b.f if b.fc(q[0]).z < -0.02]
     h += b
@@ -141,7 +140,8 @@ def ninja():
     f = Fig()
     bl, dk, rd = rgb("4a4fa8"), rgb("2c2f66"), rgb("ff3a52")
     f.legs(dk, INK).torso(bl, w=0.94, belt=rd, buckle=None)
-    f.add(1, plate([(-0.24, 0.16), (0.24, 0.16), (0.02, -0.30), (-0.02, -0.30)], 0.03, dk, SKIN).rot(rx=-6).move(0, 0.98, 0.29))
+    for q in (1, -1):  # the crossed collar of the gi
+        f.add(1, tube([(q * 0.22, 1.12, 0.10), (q * 0.13, 1.02, 0.285), (-q * 0.08, 0.86, 0.325)], [0.050, 0.055, 0.045], 8, dk if q > 0 else rgb("7a80e0"), SKIN))
     f.add(6, lock([(0.05, 0.75, -0.32), (0.18, 0.60, -0.56), (0.12, 0.46, -0.78)], 0.09, rd))
     f.piv[6] = (0, 0.76, -0.3)
     f.arms(bl, dk, right=(-0.58, 1.04, 0.30), left=(0.50, 0.84, 0.46), r=0.11, hr=0.12)
@@ -149,7 +149,7 @@ def ninja():
     sh = star5(0.23, 0.022, STEEL, inner=0.36, n=4) + torus((0, 0, 0.024), 0.05, 0.02, 10, 5, INK, METAL).rot(rx=90)
     f.add(3, sh.rot(rx=-24, rz=20).move(-0.62, 1.20, 0.42))
     f.head(bl, ears=False)
-    h = ball((0, 0.035, 0.05), (0.465, 0.135, 0.435), SKN, SKIN, 22, 8, 2.2)
+    h = ball((0, 0.035, 0.05), (0.472, 0.150, 0.440), SKN, SKIN, 28, 10, 2.2)
     h += eyes(iris=rgb("5a5fff"), r=0.112, z=0.425, y=0.03) + brows(INK, tilt=24, r=0.034, y=0.155, z=0.455)
     h += torus((0, 0.245, -0.01), 0.475, 0.062, 26, 6, rd, SKIN, 1.02, 0.96) + rbox((0, 0.26, 0.475), (0.27, 0.125, 0.05), 0.02, STEEL, METAL)
     f.h(h)
@@ -170,7 +170,8 @@ def engineer():
     f.add(1, rbox((0, 0.90, -0.42), (0.52, 0.50, 0.24), 0.05, rgb("c8502a"), METAL) + tube([(0.20, 1.10, -0.42), (0.20, 1.42, -0.46)], 0.05, 8, STEEL, METAL) + rbox((0, 0.90, -0.55), (0.30, 0.10, 0.04), 0.02, yl, GLOW))
     f.arms(rgb("f2e6d0"), LEATHER, right=(-0.60, 0.94, 0.34), left=(0.58, 0.80, 0.38), r=0.125, hr=0.14)
     w = tube([(0, -0.22, 0), (0, 0.42, 0)], 0.055, 8, STEEL, METAL)
-    w += plate([(-0.09, 0.0), (0.09, 0.0), (0.22, 0.16), (0.20, 0.38), (0.08, 0.40), (0.09, 0.20), (0, 0.14), (-0.09, 0.20), (-0.08, 0.40), (-0.20, 0.38), (-0.22, 0.16)], 0.045, STEEL, METAL, 0.0, (0, 0.10)).move(0, 0.38, 0)
+    w += torus((0, 0, 0), 0.135, 0.058, 20, 7, STEEL, METAL, arc=(-142, 142)).rot(rx=90, rz=180).move(0, 0.52, 0) + torus((0, 0, 0), 0.075, 0.034, 16, 6, STEEL, METAL).rot(rx=90).move(0, -0.27, 0)
+    w += rbox((0, 0.10, 0.045), (0.05, 0.36, 0.03), 0.01, rgb("ff8a2a"), SKIN)
     f.add(3, w.rot(rx=8, rz=14).move(-0.62, 0.95, 0.38))
     gr = Geo()
     for a in range(0, 360, 45):
@@ -179,7 +180,7 @@ def engineer():
     f.add(4, gr.rot(rx=-20).move(0.62, 0.90, 0.54))
     f.head(SKN, chin=0.9)
     h = eyes(iris=rgb("2f7fc8"), r=0.105) + brows(or_, tilt=6, r=0.05) + nose(SKN2, 0.09) + beard(or_, 0.42, 0.34) + moustache(or_, 0.26, r=0.07, up=-0.05)
-    h += ellipsoid((0, 0.16, -0.02), (0.56, 0.46, 0.54), 24, 7, yl, SKIN, 6, 90) + rbox((0, 0.42, 0), (0.12, 0.46, 1.0), 0.05, rgb("ffe06a"), SKIN)
+    h += ellipsoid((0, 0.16, -0.02), (0.56, 0.46, 0.54), 24, 7, yl, SKIN, 6, 90) + merge(*[crest(0.16, -0.02, (0, 0.46 - 0.02 * abs(q), 0.54), 0.042, -52, 84, rgb("ffe06a"), SKIN).move(q * 0.15, -0.025 * abs(q), 0) for q in (-1, 0, 1)])
     h += lathe([(0.0, 0.18), (0.62, 0.18), (0.63, 0.22), (0.55, 0.25)], 24, yl, SKIN, 1.0, 1.10)
     h += ball((0, 0.40, 0.50), (0.13, 0.13, 0.07), rgb("fff6b0"), GLOW, 14, 7) + torus((0, 0, 0), 0.14, 0.035, 14, 5, STEEL, METAL).rot(rx=80).move(0, 0.40, 0.49)
     f.h(h)
@@ -188,46 +189,75 @@ def engineer():
 
 def pirate():
     f = Fig()
-    rd, nv = rgb("d8303a"), rgb("2c3560")
+    rd, nv = rgb("d8303a"), rgb("2f3a70")
     f.legs(rgb("e8d8b8"), INK).torso(WHT, w=1.05, belly=1.02, belt=INK)
-    c = lathe([(0.45, 0.50), (0.43, 0.70), (0.42, 0.90), (0.38, 1.06), (0.26, 1.17)], 22, nv, SKIN, 1.06, 0.92)
-    c.f = [q for q in c.f if not (c.fc(q[0]).z > 0.12 and abs(c.fc(q[0]).x) < 0.24)]
-    i = c.copy().scale(0.97, 1, 0.97).paint(rd, SKIN)
-    i.f = [(tuple(reversed(a)), b, k) for a, b, k in i.f]
-    f.add(1, c + i)
-    f.add(1, tube([(0.34, 1.10, 0.16), (0.0, 0.88, 0.37), (-0.34, 0.68, 0.24)], 0.05, 8, LEATHER, SKIN))
+    for y in (0.62, 0.90, 0.99):
+        r = 0.40 if y < 0.95 else 0.375
+        f.add(1, lathe([(r - 0.02, y - 0.03), (r + 0.003, y - 0.025), (r, y + 0.025), (r - 0.03, y + 0.03)], 22, rgb("c84050"), SKIN, 1.05, 0.83))
+    # an open coat with gold borders
+    n, rows = 23, ((0.50, 0.42), (0.475, 0.56), (0.45, 0.74), (0.43, 0.90), (0.385, 1.06), (0.27, 1.17))
+    aa = np.linspace(0.62, 2 * math.pi - 0.62, n)
+    out = [[V(math.sin(a) * r * 1.06 * (1 + 0.05 * math.cos(a * 7) * smooth(0.8, 0.45, y)), y, math.cos(a) * r * 0.94 * (1 + 0.05 * math.cos(a * 7) * smooth(0.8, 0.45, y))) for a in aa] for r, y in rows]
+    ins = [[V(p.x * 0.94, p.y, p.z * 0.94) for p in r] for r in out]
+    c = loft([o + i[::-1] for o, i in zip(out, ins)], nv, SKIN, cap0=True, cap1=True)
+    c.f = [(i, rd if V(c.fc(i).x, 0, c.fc(i).z).length < 0.94 * V(max(abs(c.v[k].x) for k in i), 0, max(abs(c.v[k].z) for k in i)).length - 0.03 else q, k) for i, q, k in c.f]
+    f.add(1, c)
+    for k in (0, -1):
+        f.add(1, tube([r[k] * 1.0 for r in out], 0.024, 6, GOLD, METAL))
+        for i in (1, 2, 3):
+            f.add(1, ball(tuple(out[i][k] * 1.0 + V((-1 if k == 0 else 1) * -0.075, 0.03, -0.005)), 0.032, GOLD, METAL, 9, 5))
+    f.add(1, tube(out[0], 0.022, 6, GOLD, METAL))
+    f.add(1, tube([(0.34, 1.10, 0.18), (0.0, 0.86, 0.385), (-0.34, 0.66, 0.30)], 0.045, 8, LEATHER, SKIN) + rbox((0.02, 0.875, 0.42), (0.12, 0.10, 0.04), 0.015, GOLD, METAL).rot(rz=38, pivot=(0.02, 0.875, 0.42)))
+    f.add(1, fuse(merge(*[tube([(x * 0.4, 1.10, 0.27), (x, 1.02 - 0.05 * (i % 2), 0.36), (x * 1.2, 0.93 - 0.04 * (i % 2), 0.38)], [0.05, 0.055, 0.02], 8, WHT) for i, x in enumerate((-0.10, -0.03, 0.04, 0.11))]), 260, 0.02, 1))
     f.arms(nv, SKN, right=(-0.62, 0.96, 0.34), left=(0.58, 0.88, 0.40), r=0.135, hr=0.12)
-    f.add(3, sword(0.82, 0.10, guard=GOLD, curve=-0.10).rot(rx=-14, rz=24).move(-0.64, 0.98, 0.38))
-    f.add(3, torus((0, 0, 0), 0.115, 0.028, 12, 5, GOLD, METAL, arc=(0, 200)).rot(rx=90).move(-0.64, 0.98, 0.42))
-    f.add(4, lathe([(0.0, 0.0), (0.12, 0.0), (0.14, 0.10), (0.09, 0.14)], 12, STEEL, METAL).rot(rx=60).move(0.58, 0.86, 0.42))
-    f.add(4, tube([(0.58, 0.92, 0.52), (0.58, 0.97, 0.64), (0.54, 1.10, 0.68), (0.46, 1.12, 0.62), (0.44, 1.04, 0.58)], [0.035, 0.035, 0.034, 0.028, 0.008], 8, STEEL, METAL))
+    for s, p, d in ((-1, (-0.575, 0.955, 0.25), (-0.22, 0, 0.4)), (1, (0.54, 0.885, 0.31), (0.18, 0, 0.4))):
+        f.add(3 if s < 0 else 4, cuff(p, d, 0.132, 0.045, rd, SKIN, 16) + cuff(p, d, 0.172, 0.014, GOLD, METAL, 18))
+    f.add(3, sword(0.82, 0.10, guard=GOLD, curve=-0.12).rot(rx=-14, rz=24).move(-0.64, 0.98, 0.38))
+    f.add(3, torus((0, 0, 0), 0.135, 0.028, 16, 6, GOLD, METAL, arc=(0, 200)).rot(rx=90).move(-0.64, 0.98, 0.44))
+    f.add(4, lathe([(0.0, -0.02), (0.135, -0.01), (0.150, 0.06), (0.130, 0.13), (0.065, 0.17), (0.0, 0.175)], 16, rgb("6a7086"), METAL).rot(rx=62).move(0.58, 0.86, 0.38))
+    hk = tube([(0, 0, 0), (0, 0.13, 0), (0.05, 0.25, 0), (-0.06, 0.345, 0), (-0.185, 0.285, 0), (-0.185, 0.165, 0)], [0.042, 0.042, 0.044, 0.042, 0.032, 0.006], 10, STEEL, METAL)
+    f.add(4, hk.rot(rx=30).move(0.58, 0.93, 0.50))
     f.head(SKN, chin=0.8)
-    h = eye(0.185, 0.03, 0.415, 0.115, rgb("2f8f8a")) + brows(rgb("4a2c18"), tilt=14, r=0.045) + nose(SKN2, 0.085)
-    h += ball((-0.19, 0.03, 0.42), (0.135, 0.13, 0.055), INK, SKIN, 14, 8) + torus((0, 0.10, -0.01), 0.495, 0.022, 24, 5, INK, SKIN, 1, 0.96).rot(rz=-14)
-    h += beard(rgb("5a3418"), 0.42, 0.40, point=0.10) + moustache(rgb("5a3418"), 0.30, up=0.03, r=0.065)
-    h += torus((0, 0, 0), 0.06, 0.018, 10, 5, GOLD, METAL).rot(rz=90).move(0.53, -0.16, 0.02)
-    # a tricorn
-    t = Geo()
-    rr = []
-    for k, y in ((0.40, 0.26), (0.62, 0.30), (0.72, 0.46), (0.66, 0.60)):
-        rr.append([V(math.sin(a) * k * (1 + 0.22 * math.cos(3 * a)), y + (0.05 * math.cos(3 * a + math.pi) if k > 0.6 else 0), math.cos(a) * k * (1 + 0.22 * math.cos(3 * a)) * 0.95) for a in np.linspace(0, 2 * math.pi, 31)[:-1]])
-    t += loft(rr, INK, SKIN) + loft([[p * 0.97 + V(0, 0.018, 0) for p in r] for r in rr], rgb("3a3a50"), SKIN, flip=True)
-    n = len(rr[-1])
-    t += tube(rr[-1] + [rr[-1][0]], 0.035, 6, GOLD, METAL, caps=False)
-    t += ellipsoid((0, 0.26, 0), (0.46, 0.44, 0.44), 20, 7, INK, SKIN, 0, 90)
-    h += t.rot(rx=-6, pivot=(0, 0.3, 0)) + skull(0.72, WHT).move(0, 0.50, 0.585)
+    h = eye(0.185, 0.03, 0.415, 0.115, rgb("2f8f8a")) + brows(rgb("4a2c18"), tilt=14, r=0.043) + nose(SKN2, 0.085)
+    h += ball((-0.19, 0.03, 0.415), (0.140, 0.135, 0.055), INK, SKIN, 18, 9) + torus((0, 0, 0), 0.128, 0.016, 18, 5, rgb("5a5a70"), SKIN).rot(rx=90).move(-0.19, 0.03, 0.435) + torus((0, 0.10, -0.01), 0.498, 0.022, 30, 5, INK, SKIN, 1, 0.96).rot(rz=-14)
+    h += beard(rgb("5a3418"), 0.42, 0.40, point=0.10) + moustache(rgb("5a3418"), 0.30, up=0.05, r=0.065)
+    h += torus((0, 0, 0), 0.06, 0.018, 14, 5, GOLD, METAL).rot(rz=90).move(0.555, -0.17, 0.02)
+    # a tricorn: the brim is turned up on three sides
+    N = 54
+    aa = np.linspace(0, 2 * math.pi, N + 1)[:-1]
+
+    def brim(k, off):
+        t = smooth(0.42, 0.74, k)
+        up = 0.50 - 0.5 * np.cos(0)  # flat at the head
+        q = []
+        for a in aa:
+            e = 0.5 + 0.5 * math.cos(3 * a)          # 1 at the corners
+            r = k * (1 - 0.30 * t * (1 - e) ** 0.8 + 0.16 * t * e)
+            y = 0.255 + 0.04 * t + t * (0.36 * (1 - e) ** 0.7 + 0.10 * e) + up
+            q.append(V(math.sin(a) * (r + off), y + off * 0.4, math.cos(a) * (r + off) * 0.96))
+        return q
+    ks = (0.42, 0.52, 0.62, 0.70, 0.76)
+    lo, hi = [brim(k, 0.0) for k in ks], [brim(k, -0.022) for k in ks[::-1]]
+    t = loft(lo + hi, INK, SKIN)
+    t += loop([(p + q) / 2 for p, q in zip(lo[-1], hi[0])], 0.034, GOLD, METAL, 6, (0, 0.5, 0))
+    t += lathe(spline([(0.47, 0.22), (0.46, 0.40), (0.38, 0.60), (0.20, 0.69), (0.0, 0.70)], 2), 26, INK, SKIN) + torus((0, 0.295, 0), 0.462, 0.030, 30, 6, rd, SKIN)
+    h += t.rot(rx=-6, pivot=(0, 0.3, 0)) + skull(0.74, WHT).rot(rx=-14).move(0, 0.475, 0.555)
+    for q in (-1, 1):
+        h += tube([(q * 0.17, 0.325, 0.565), (-q * 0.02, 0.405, 0.59)], 0.020, 6, WHT, SKIN)
+        h += ball((q * 0.175, 0.325, 0.565), 0.030, WHT, SKIN, 8, 5)
     f.h(h)
-    f.spring(lock([(0.38, 0.52, -0.10), (0.62, 0.80, -0.22), (0.56, 0.96, -0.56), (0.40, 0.84, -0.80)], 0.12, rd), (0.38, 0.5, -0.1))
+    fe = Geo()
+    for i, (dx, l) in enumerate(((0.0, 1.0), (0.07, 0.86), (-0.06, 0.8))):
+        fe += tube([(0.36, 0.42, -0.14), (0.52 + dx, 0.42 + 0.44 * l, -0.22), (0.56 + dx, 0.44 + 0.56 * l, -0.50), (0.44 + dx, 0.36 + 0.44 * l, -0.80)], [0.05, 0.105, 0.115, 0.015], 10, rd, SKIN)
+    f.spring(fuse(fe, 420, 0.026, 1, 1, tint=lambda p, n, c: mix(rd, rgb("ff8a7a"), smooth(0.6, 1.0, p.y))), (0.38, 0.5, -0.1))
     return f
 
 
 def viking():
     f = Fig()
     bd, bl = rgb("ffcf4a"), rgb("4a86d8")
-    f.legs(LEATHER, FUR, 1.15).torso(bl, w=1.18, belly=1.05, d=0.92, belt=LEATHER)
-    for i in range(11):
-        a = math.radians(i * 360 / 11)
-        f.add(1, ball((math.sin(a) * 0.36, 1.10, math.cos(a) * 0.28), (0.15, 0.12, 0.14), FUR if i % 2 else rgb("d8b080"), SKIN, 10, 7))
+    f.legs(LEATHER, FUR, 1.15).torso(bl, w=1.18, belly=1.05, d=0.92, belt=LEATHER, skirt=shade(bl, 0.8))
+    f.add(1, fur((0, 1.09, 0), 0.34, 0.14, FUR, 13, rgb("d8b080"), 1.14, 0.92))
     f.arms(SKN, SKN, right=(-0.68, 0.94, 0.30), left=(0.62, 0.78, 0.40), r=0.14, hr=0.15)
     for s, p in ((-1, (-0.62, 0.95, 0.22)), (1, (0.58, 0.82, 0.30))):
         f.add(3 if s < 0 else 4, torus((0, 0, 0), 0.13, 0.05, 12, 5, LEATHER, SKIN).rot(rx=70, rz=s * 20).move(*p))
@@ -239,7 +269,7 @@ def viking():
     f.head(SKN, chin=0.9)
     h = eyes(iris=rgb("2f86d8"), r=0.105) + brows(bd, tilt=18, r=0.052, y=0.17) + nose(rgb("ff9a78"), 0.09) + beard(bd, 0.43, 0.44, braids=True) + moustache(bd, 0.30, up=-0.10, r=0.075)
     h += ellipsoid((0, 0.09, -0.02), (0.555, 0.50, 0.535), 24, 8, STEEL, METAL, 12, 90)
-    h += torus((0, 0.21, -0.02), 0.535, 0.055, 24, 6, GOLD, METAL, 1.0, 0.97) + rbox((0, 0.40, 0.0), (0.12, 0.40, 1.02), 0.04, GOLD, METAL) + rbox((0, 0.10, 0.50), (0.09, 0.26, 0.06), 0.02, GOLD, METAL)
+    h += torus((0, 0.21, -0.02), 0.535, 0.055, 24, 6, GOLD, METAL, 1.0, 0.97) + crest(0.09, -0.02, (0, 0.50, 0.535), 0.050, -72, 82) + rbox((0, 0.10, 0.50), (0.09, 0.26, 0.06), 0.02, GOLD, METAL)
     for s in (-1, 1):
         h += horn(s, [(0.46, 0.30, 0), (0.74, 0.36, 0.0), (0.90, 0.58, 0.03), (0.86, 0.88, 0.08)], 0.135, BONE, GOLD)
         h += lock([(s * 0.46, 0.06, -0.10), (s * 0.60, -0.20, -0.10), (s * 0.52, -0.52, -0.02)], 0.13, bd)
@@ -250,8 +280,8 @@ def viking():
 def hunter():
     f = Fig()
     gn, fr = rgb("6f8a3a"), rgb("a8704a")
-    f.legs(rgb("7a6248"), LEATHER).torso(gn, w=1.02, belt=LEATHER)
-    f.add(1, torus((0, 1.10, 0), 0.27, 0.115, 18, 7, fr, SKIN, 1.08, 0.98))
+    f.legs(rgb("7a6248"), LEATHER).torso(gn, w=1.02, belt=LEATHER, skirt=shade(gn, 0.8))
+    f.add(1, fur((0, 1.10, 0), 0.29, 0.12, fr, 12))
     for i in range(4):
         f.add(1, cone((-0.16 + i * 0.105, 0.90, 0.34), (-0.16 + i * 0.105, 0.78, 0.38), 0.032, 5, WHT, SKIN))
     f.add(1, tube([(-0.30, 1.0, 0.24), (0, 0.90, 0.36), (0.30, 1.0, 0.24)], 0.016, 5, LEATHER, SKIN))
@@ -284,13 +314,17 @@ def hunter():
 def slime():
     f = Fig()
     gr, lt = rgb("5fe04a"), rgb("b8ff8a")
-    n = 26
+    n = 40
     rings = []
-    for y, r in ((TOP, 0.60), (TOP + 0.02, 0.70), (TOP + 0.10, 0.73), (0.62, 0.66), (0.90, 0.62), (1.20, 0.55), (1.46, 0.40), (1.60, 0.20), (1.66, 0.0)):
-        rings.append([V(math.sin(a) * r * (1 + 0.09 * math.cos(a * 5 + 0.6) * max(0, 1 - (y - TOP) / 0.35)), y, math.cos(a) * r * 0.94 * (1 + 0.09 * math.cos(a * 5 + 0.6) * max(0, 1 - (y - TOP) / 0.35))) for a in np.linspace(0, 2 * math.pi, n + 1)[:-1]])
-    b = loft(rings, gr, SKIN)
-    b.f = [(i, tuple(lerp(gr[k], lt[k], clamp((b.fc(i).y - 0.4) / 1.3) * 0.7) for k in range(3)), c) for i, _, c in b.f]
-    f.add(2, b)
+    for y, r in spline([(0.60, TOP), (0.72, TOP + 0.025), (0.735, TOP + 0.10), (0.665, 0.60), (0.63, 0.90), (0.555, 1.20), (0.40, 1.46), (0.20, 1.60), (0.0, 1.66)], 2):
+        y, r = r, y
+        w = lambda a: 1 + 0.085 * math.cos(a * 5 + 0.6) * max(0, 1 - (y - TOP) / 0.35)
+        rings.append([V(math.sin(a) * r * w(a), y, math.cos(a) * r * 0.94 * w(a)) for a in np.linspace(0, 2 * math.pi, n + 1)[:-1]])
+    b = loft(rings, gr, SKIN, cap0=True)
+    for a, y0, y1, k in ((0.75, 1.10, 0.62, 0.62), (-0.95, 0.95, 0.52, 0.64), (2.4, 1.2, 0.60, 0.60), (-2.2, 1.0, 0.55, 0.62)):  # drops that run down
+        b += tube([(math.sin(a) * k * 0.86, y0, math.cos(a) * k * 0.80), (math.sin(a) * k * 0.99, (y0 + y1) / 2, math.cos(a) * k * 0.92), (math.sin(a) * k * 1.06, y1, math.cos(a) * k * 0.99)], [0.05, 0.075, 0.105], 10, gr, SKIN)
+    lt2 = rgb("d8ffb0")
+    f.add(2, fuse(b, 1900, 0.030, 3, 0, tint=lambda p, q, c: mix(mix(shade(gr, 0.72), gr, smooth(TOP, 0.75, p.y)), lt2, 0.75 * smooth(0.9, 1.75, p.y))))
     f.piv[2] = (0, TOP, 0)
     h = Geo()
     h += eyes(0.21, 0.0, 0.0, 0.155, iris=rgb("1f6f2a"), tall=1.15).rot(rx=-20).move(0, 1.16, 0.50)
@@ -299,7 +333,7 @@ def slime():
         h += ball((s * 0.40, 0.95, 0.49), (0.09, 0.06, 0.04), rgb("ffb0b8"), SKIN, 10, 5).rot(ry=s * 30, pivot=(s * 0.4, 0.95, 0.49))
         f.add(3 if s < 0 else 4, lock([(s * 0.56, 0.80, 0.10), (s * 0.80, 0.86, 0.18), (s * 0.94, 1.06, 0.24)], 0.16, gr) + ball((s * 0.92, 1.05, 0.24), 0.10, gr, SKIN, 10, 7))
     for x, y, z, r in ((-0.30, 1.38, 0.34, 0.075), (0.38, 1.34, 0.20, 0.055), (0.26, 0.66, 0.60, 0.05), (-0.46, 0.70, 0.46, 0.065)):
-        h += ball((x, y, z), r, rgb("e8ffd8"), SKIN, 9, 6)
+        h += ball((x, y, z), r, rgb("c8ff9a"), GLASS, 14, 8)
     f.add(2, h)
     f.piv[5] = (0, 1.62, 0)
     f.add(5, tube([(0, 1.60, 0), (0.05, 1.80, 0.0), (0.16, 1.92, 0.04)], [0.09, 0.055, 0.04], 8, gr, SKIN) + ball((0.18, 1.94, 0.05), 0.095, lt, SKIN, 12, 8))
@@ -348,7 +382,7 @@ def shaman():
     f.legs(sk, LEATHER).torso(sk, w=1.0)
     for i in range(12):
         a = math.radians(i * 30)
-        f.add(1, ellipsoid((0, -0.17, 0), (0.095, 0.19, 0.03), 8, 6, (rgb("ff6a3a"), yl, bl)[i % 3], SKIN).rot(rx=-20).rot(ry=i * 30).move(math.sin(a) * 0.37, 0.74, math.cos(a) * 0.31))
+        f.add(1, feather(0.36, 0.10, 0.024, (rgb("ff6a3a"), yl, bl)[i % 3]).rot(rx=180 - 18).rot(ry=i * 30).move(math.sin(a) * 0.37, 0.74, math.cos(a) * 0.31))
     f.add(1, torus((0, 0.74, 0), 0.37, 0.05, 20, 6, LEATHER, SKIN, 1.0, 0.86))
     for i in range(7):
         a = math.radians(-66 + i * 22)
@@ -378,7 +412,7 @@ def shaman():
     for i, a in enumerate((-64, -40, -18, 0, 18, 40, 64)):
         L = (0.40, 0.50, 0.58, 0.66, 0.58, 0.50, 0.40)[i]
         c = (rgb("ff6a3a"), bl, yl, rgb("ff4a4a"), yl, bl, rgb("ff6a3a"))[i]
-        t += (ellipsoid((0, L * 0.5, 0), (0.095, L * 0.5, 0.03), 10, 7, c, SKIN) + ball((0, L * 0.86, 0.005), (0.05, 0.085, 0.032), WHT, SKIN, 8, 5)).rot(rz=-a).move(0.44 * math.sin(math.radians(a)), 0.40 * math.cos(math.radians(a)), -0.02)
+        t += (feather(L, 0.105, 0.026, c) + feather(L * 0.62, 0.060, 0.034, mix(c, WHT, 0.55)).move(0, L * 0.02, 0.012)).rot(rz=-a).move(0.44 * math.sin(math.radians(a)), 0.40 * math.cos(math.radians(a)), -0.02)
     f.spring(t, (0, 0.35, 0))
     return f
 

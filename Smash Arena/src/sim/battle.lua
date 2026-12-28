@@ -19,10 +19,14 @@ local sqrt, abs, max, min, floor, cos, sin, pi, exp = math.sqrt, math.abs, math.
 local DT = 1 / 120
 local DRAG, FRICTION, SPEED, SLEEP = 0.85, 2.4, 30, 0.35
 local VREF = 15          -- a blow at this speed does the full damage of the hero
-local LIMIT = 5.5        -- seconds: after that everything is braked hard
-local TIRE = 1.8         -- from this second the wind and the kicks get weaker
+local LIMIT = 5.0        -- seconds: after that everything is braked hard
+local TIRE = 2.4         -- from this second whatever pushes (wind, kicks, belts, wells, saws) gets weaker, at LIMIT it is gone
+local HARD = 6.2         -- seconds: whoever still moves stands still at once, so a shot always comes to its end
+local JAM = 4            -- so many touches of the same two discs are lively, every next one is duller: no endless rattling
+local HURT = 2.0         -- a blow against the health of the heroes: a battle takes about ten rounds
+local MANY = 6           -- blows of one shot at one target that hurt
 local AGAIN = { 1, 0.6, 0.45, 0.35, 0.3 } -- the same target again in one shot
-local STORM = 14         -- from this round on everybody loses health: no endless battles
+local STORM = 11         -- from this round on everybody loses health: no endless battles
 M.DT, M.SPEED, M.DRAG, M.FRICTION, M.STORM = DT, SPEED, DRAG, FRICTION, STORM
 M.SMASH = 100
 
@@ -39,7 +43,7 @@ end
 
 function M.new(cfg)
 	local arena = arenas.by_id[cfg.arena] or arenas.list[1]
-	local self = setmetatable({ arena = arena, rng = R.new(cfg.seed or 1), units = {}, ev = {}, q = {}, phase = "new", team = cfg.first or 1, turn = 0, round = 1,
+	local self = setmetatable({ arena = arena, rng = R.new(cfg.seed or 1), units = {}, ev = {}, q = {}, phase = "new", team = cfg.first or 1, first = cfg.first or 1, turn = 0, round = 1,
 		idx = { 0, 0 }, rage = { cfg.rage or 0, cfg.rage2 or 0 }, time = 0, combo = 0, things = make_things(arena), fresh = 1, wind_x = 0, wind_y = 0, bolts = {}, drops = {},
 		h = DT, clock = 0, dmg = { 0, 0 }, best = 0, hits = 0, coins = 0, bonus = cfg.bonus or { {}, {} } }, M)
 	local p, segs = arena.walls, {}
@@ -248,10 +252,11 @@ end
 
 function M:touch_wall(u, s, nx, ny, d)
 	local e = s.e
+	if e > 1 then e = 0.92 + (e - 0.92) * self.fresh end
 	local v = bounce(u, nx, ny, d, e)
 	if v < 1.2 then return end
 	if s.kind == "kicker" and v > 3 then
-		local k = 6 * self.fresh
+		local k = self:kick(u, 6)
 		u.vx, u.vy = u.vx + nx * k, u.vy + ny * k
 	end
 	local sp = speed_of(u)
@@ -332,7 +337,7 @@ function M:fall(u, k, kind)
 	self:after(0.75, function(B, n)
 		local v = B.units[n]
 		B:damage(v, v.max * (k or B.arena.fall or 0.25), nil, "fall")
-		if not v.alive then v.away = nil return end
+		if not v.alive then v.away, v.fell = nil, true return end
 		v.away, v.x, v.y = nil, v.hx, v.hy
 		for _, w in ipairs(B.units) do
 			if w ~= v and w.alive and not w.away then
@@ -349,6 +354,13 @@ function M:fall(u, k, kind)
 	end, u.n)
 end
 
+--- How much is left of a kick: less with the time of the shot and with every kick this hero has already got in it.
+function M:kick(u, v)
+	local n = self.kicks[u.n] or 0
+	self.kicks[u.n] = n + 1
+	return v * self.fresh * max(0.25, 1 - 0.05 * n)
+end
+
 local function solid(self, u, o, x, y, r, e, kick)
 	local dx, dy = u.x - x, u.y - y
 	local d = sqrt(dx * dx + dy * dy)
@@ -357,6 +369,7 @@ local function solid(self, u, o, x, y, r, e, kick)
 	local nx, ny = dx / d, dy / d
 	local v = bounce(u, nx, ny, u.r + r - d, e)
 	if kick and v > 0.3 then
+		kick = self:kick(u, kick)
 		local out = u.vx * nx + u.vy * ny
 		if out < kick then u.vx, u.vy = u.vx + nx * (kick - out), u.vy + ny * (kick - out) end
 	end
@@ -395,8 +408,8 @@ function M:things_of(u)
 		local d = o.d
 		local t = d.t
 		if t == "bumper" then
-			local v = solid(self, u, o, o.x, o.y, d.r, 1, self.fresh > 0 and d.kick * self.fresh or nil)
-			if v and v > 0.3 then
+			local v = solid(self, u, o, o.x, o.y, d.r, 1, d.kick)
+			if v and v > 1 then
 				self:emit({ e = "bump", i = i, u = u.n, x = o.x, y = o.y, s = v })
 				if u == self.active and u.ab.wall then u.ab.wall(self, u, 0, 0, v, true) end
 			end
@@ -450,13 +463,14 @@ function M:things_of(u)
 				local nx, ny
 				if q > 1e-6 then nx, ny = (u.x - cx) / q, (u.y - cy) / q else nx, ny = -sin(o.a), cos(o.a) end
 				-- the bar itself moves: its speed at the point of the blow is added
-				local wx, wy = -(cy - o.y) * d.speed * 2.2, (cx - o.x) * d.speed * 2.2
+				local wk = d.speed * 2.2 * self.fresh
+				local wx, wy = -(cy - o.y) * wk, (cx - o.x) * wk
 				u.vx, u.vy = u.vx - wx, u.vy - wy
 				local v = bounce(u, nx, ny, u.r + d.w / 2 - q, 0.95)
 				u.vx, u.vy = u.vx + wx, u.vy + wy
 				if v > 0.5 then
 					local out = u.vx * nx + u.vy * ny
-					local k = d.kick * self.fresh
+					local k = self:kick(u, d.kick)
 					if out < k then u.vx, u.vy = u.vx + nx * (k - out), u.vy + ny * (k - out) end
 					self:emit({ e = "wall", u = u.n, x = cx, y = cy, nx = nx, ny = ny, s = v + 6, k = "bar", i = i })
 				end
@@ -465,7 +479,7 @@ function M:things_of(u)
 			local dx, dy = o.x - u.x, o.y - u.y
 			local q = sqrt(dx * dx + dy * dy)
 			if q < d.r and q > 0.05 and not u.ab.steady then
-				local g = d.g * (1 - 0.5 * q / d.r)
+				local g = d.g * (1 - 0.5 * q / d.r) * self.fresh
 				u.vx, u.vy = u.vx + dx / q * g * DT, u.vy + dy / q * g * DT
 				if d.core and q < d.core then self:fall(u, d.k, "hole") return end
 			end
@@ -490,9 +504,10 @@ function M:pair(a, b)
 	if d2 >= rr * rr then return end
 	local act = self.active
 	if a == act or b == act then
-		local u, v = a, b
-		if b == act then u, v, dx, dy = b, a, -dx, -dy end
-		if u.ab.pierce and v.team ~= u.team then self:strike(u, v, dx, dy, speed_of(u)) return end
+		-- dx, dy stay as they are: below they push the two apart
+		local u, v, k = a, b, 1
+		if b == act then u, v, k = b, a, -1 end
+		if u.ab.pierce and v.team ~= u.team then self:strike(u, v, dx * k, dy * k, speed_of(u)) return end
 	end
 	local d = sqrt(d2)
 	if d < 1e-6 then dx, dy, d = 0, 1, 1 end
@@ -504,21 +519,27 @@ function M:pair(a, b)
 	b.x, b.y = b.x + nx * over * ma / s, b.y + ny * over * ma / s
 	local vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
 	if vn <= 0.05 then return end
+	local key = min(a.n, b.n) * 64 + max(a.n, b.n)
+	local n = (self.touch[key] or 0) + 1
+	self.touch[key] = n
+	local live = n <= JAM and 1 or max(self.fresh, 1 - 0.2 * (n - JAM))
+	if vn < 1.5 then live = live * vn / 1.5 end
 	a.move, b.move = true, true
 	if a == act or b == act then
 		local u, v, sx, sy = a, b, nx, ny
 		if b == act then u, v, sx, sy = b, a, -nx, -ny end
 		local light = u.m / (u.m + v.m)
-		-- the shooter bounces off with most of its speed, the target flies away
-		u.vx, u.vy = u.vx - sx * vn * (1 + 0.62 * (1.35 - light)), u.vy - sy * vn * (1 + 0.62 * (1.35 - light))
-		local p = vn * min(1.25, 1.24 * light + 0.12) * (v.team ~= u.team and (u.ab.shove or 1) or 0.75)
+		-- the shooter bounces off with most of its speed, the target flies away; the duller the touch, the more they go on together
+		local back = 1 - light + (light + 0.62 * (1.35 - light)) * live
+		u.vx, u.vy = u.vx - sx * vn * back, u.vy - sy * vn * back
+		local p = vn * (light + (min(1.25, 1.24 * light + 0.12) * (v.team ~= u.team and (u.ab.shove or 1) or 0.75) - light) * live)
 		v.vx, v.vy = v.vx + sx * p, v.vy + sy * p
 		if v.team ~= u.team then self:strike(u, v, sx * d, sy * d, vn) else self:assist(u, v) end
 	else
-		local j = 1.85 * vn / (1 / ma + 1 / mb)
+		local j = (1 + 0.85 * live) * vn / (1 / ma + 1 / mb)
 		a.vx, a.vy = a.vx - nx * j / ma, a.vy - ny * j / ma
 		b.vx, b.vy = b.vx + nx * j / mb, b.vy + ny * j / mb
-		self:emit({ e = "knock", a = a.n, b = b.n, x = a.x + nx * a.r, y = a.y + ny * a.r, nx = nx, ny = ny, s = vn })
+		if vn > 0.6 then self:emit({ e = "knock", a = a.n, b = b.n, x = a.x + nx * a.r, y = a.y + ny * a.r, nx = nx, ny = ny, s = vn }) end
 		-- dominoes: an enemy thrown into another enemy hurts both a little
 		if act and a.team == b.team and a.team ~= act.team and vn > 5 then
 			local key = min(a.n, b.n) * 16 + max(a.n, b.n)
@@ -534,6 +555,9 @@ end
 function M:strike(u, v, dx, dy, vn)
 	if self.time < (self.hit_at[v.n] or -1) + 0.16 then return end
 	if u.ab.pierce and self.inside[v.n] and self.time - (self.hit_at[v.n] or -9) < 0.6 then return end
+	local blows = (self.blows[v.n] or 0) + 1
+	if blows > MANY then return end
+	self.blows[v.n] = blows
 	self.inside[v.n] = true
 	self.hit_at[v.n] = self.time
 	local d = sqrt(dx * dx + dy * dy) + 1e-9
@@ -541,7 +565,7 @@ function M:strike(u, v, dx, dy, vn)
 	local n = (self.hit_n[v.n] or 0) + 1
 	self.hit_n[v.n] = n
 	self.combo, self.hits = self.combo + 1, self.hits + 1
-	local dmg = u.atk * max(0.45, min(1.2, vn / VREF)) * (AGAIN[n] or 0.3) * (1 + 0.05 * min(10, self.combo - 1)) * u.boost
+	local dmg = HURT * u.atk * max(0.45, min(1.2, vn / VREF)) * (AGAIN[n] or 0.3) * (1 + 0.05 * min(10, self.combo - 1)) * u.boost
 	if u.frog > 0 then dmg = dmg * 0.5 end
 	if self.smash then dmg = dmg * 1.6 end
 	local king = 0
@@ -633,7 +657,7 @@ function M:step()
 			local w = u.ab.steady and 0 or 1
 			u.vx, u.vy = (u.vx + wx * w) * drag * tired, (u.vy + wy * w) * drag * tired
 			local s = speed_of(u)
-			if s > fr + SLEEP then u.vx, u.vy = u.vx * (s - fr) / s, u.vy * (s - fr) / s
+			if s > fr + SLEEP and age < HARD then u.vx, u.vy = u.vx * (s - fr) / s, u.vy * (s - fr) / s
 			else u.vx, u.vy, u.move = 0, 0, false end
 		end
 	end
@@ -769,6 +793,8 @@ end
 function M:settle()
 	local u = self.active
 	self.stage = self.stage + 1
+	-- what the end of the shot sets in motion gets its own second of free way, however long the shot was
+	self.start = max(self.start, self.time - (LIMIT - 1.2))
 	if self.stage == 1 then
 		if u.alive and u.ab.stop then u.ab.stop(self, u) end
 	elseif self.stage == 2 then
@@ -824,7 +850,7 @@ function M:end_turn()
 	end
 	self.second = nil
 	self.team = 3 - self.team
-	if self.team == 1 then self.round = self.round + 1 end
+	if self.team == self.first then self.round = self.round + 1 end
 	self:next_turn()
 end
 
@@ -835,7 +861,7 @@ function M:revive(team, k)
 	table.sort(list, function(a, b) if a.max ~= b.max then return a.max > b.max end return a.n < b.n end)
 	for i = 1, min(2, #list) do
 		local u = list[i]
-		u.alive, u.hp, u.away, u.move = true, floor(u.max * (k or 0.45)), nil, false
+		u.alive, u.hp, u.away, u.fell, u.move = true, floor(u.max * (k or 0.45)), nil, nil, false
 		u.burn, u.pois, u.stun, u.slow, u.frog, u.shield = 0, 0, 0, 0, 0, 0
 		u.x, u.y, u.vx, u.vy = u.hx, u.hy, 0, 0
 		for _, w in ipairs(self.units) do
@@ -908,7 +934,7 @@ function M:next_turn(first)
 			if self:alive(self.team) == 1 then
 				-- the only one left is stunned: the other side shoots again
 				self.team = 3 - self.team
-				if self.team == 1 then self.round = self.round + 1 end
+				if self.team == self.first then self.round = self.round + 1 end
 			end
 		else break end
 	end
@@ -927,7 +953,7 @@ function M:shoot(dx, dy, power, smash)
 	if d < 1e-6 then return false end
 	local u = self.active
 	self.phase, self.stage, self.start = "roll", 0, self.time
-	self.hit_at, self.hit_n, self.helped, self.domino, self.inside = {}, {}, {}, {}, {}
+	self.hit_at, self.hit_n, self.helped, self.domino, self.inside, self.touch, self.blows, self.kicks = {}, {}, {}, {}, {}, {}, {}, {}
 	self.combo, self.walls, self.path = 0, 0, 0
 	self.smash = smash and self.rage[u.team] >= 100 or false
 	if self.smash then self.rage[u.team] = 0 end
