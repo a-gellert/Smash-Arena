@@ -148,11 +148,28 @@ def libs_ready(stage, target):
 def split_packs(stage, dest):
     """Общий архив докачки -> по одному на арену и мелодию: список ресурсов (манифест) целиком, файлы только свои."""
     graph = json.load(open(os.path.join(stage, "build", "default", "game.graph.json"), encoding="utf-8"))
+    if isinstance(graph, dict):
+        graph = graph.get("nodes", [])
     nodes = {n["path"]: n for n in graph}
     os.makedirs(os.path.join(dest, "packs"), exist_ok=True)
     with zipfile.ZipFile(os.path.join(stage, "packs.zip")) as z:
         names = {n.strip("/"): n for n in z.namelist()}
         manifest = [n for n in names if n.endswith("dmanifest")]
+        # Graph version 2 keeps resource hashes in "outputs" (sha256) and
+        # leaves hexDigest empty; liveupdate zips still name files by sha1.
+        built = os.path.join(stage, "build", "default")
+        digests = {}
+        for p, n in nodes.items():
+            hd = n.get("hexDigest")
+            if hd in names:
+                digests[p] = hd
+                continue
+            fp = os.path.join(built, p.lstrip("/"))
+            if os.path.isfile(fp):
+                with open(fp, "rb") as f:
+                    hd = hashlib.sha1(f.read()).hexdigest()
+                if hd in names:
+                    digests[p] = hd
         for t in sorted(os.path.basename(p)[:-11] for p in glob.glob(os.path.join(stage, "app", "packs", "*.collection"))):
             if t == BASE:
                 continue
@@ -163,7 +180,7 @@ def split_packs(stage, dest):
                     continue
                 mine.add(p)
                 todo += nodes[p].get("children", [])
-            files = sorted({names[nodes[p]["hexDigest"]] for p in mine if nodes[p].get("hexDigest") in names})
+            files = sorted({digests[p] for p in mine if p in digests})
             if not files:
                 sys.exit("Пустой пакет " + t)
             path = os.path.join(dest, "packs", t + ".zip")
